@@ -1,0 +1,31 @@
+# 运行数据与个人配置（每位用户本机自动生成，不提交）
+games.json
+games.json.tmp
+hub.log
+migration_state.json
+migration_history.json
+steam_cache.json
+steam_apps.json
+sync_state.json
+sync_backups/
+save_backups/
+trainers_library/
+covers/
+icons/*
+!icons/app.ico
+
+# 本机专用启动脚本与预览图（仓库使用 start.bat / start.vbs）
+启动游戏管家.bat
+启动游戏管家.vbs
+预览.png
+
+# Python
+__pycache__/
+*.py[cod]
+*.tmp
+
+# 编辑器与系统文件
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
