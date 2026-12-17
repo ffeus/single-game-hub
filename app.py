@@ -686,6 +686,12 @@ def sync_game_steam(game, force=False, rename=False, allow_lookup=True):
                 return True, ext_msg
         except Exception:
             log("auto_external_fallback error: " + traceback.format_exc().splitlines()[-1])
+        try:
+            src_ok, src_msg = auto_123zyk_fallback(game)
+            if src_ok:
+                return True, src_msg
+        except Exception:
+            log("auto_123zyk_fallback error: " + traceback.format_exc().splitlines()[-1])
         return False, "没有找到对应的 Steam 商店条目"
     try:
         aid = int(aid or info.get("appid"))
@@ -1180,6 +1186,533 @@ def auto_external_fallback(game):
 
 
 # ----------------------------------------------------------------------------
+# 123 资源库联动（WordPress 公开接口：搜索、资料、封面、更新检查）
+# ----------------------------------------------------------------------------
+SOURCE_123ZYK_BASE = "https://www.123zyk.com"
+SOURCE_123ZYK_API = SOURCE_123ZYK_BASE + "/wp-json/wp/v2/posts"
+SOURCE_123ZYK_HELP = SOURCE_123ZYK_BASE + "/8957"
+SOURCE_123ZYK_RUNTIME = "https://123zyk.com/41/"
+_123ZYK_PAN_HINTS = (
+    "123zyk.com", "quark.cn", "pan.baidu.com", "aliyundrive.com", "alipan.com",
+    "pan.xunlei.com", "xunlei.com", "lanzou", "123pan.com", "123684.com",
+    "cloud.189.cn", "115.com", "caiyun.139.com", "pan.uc.cn",
+)
+
+
+def _123zyk_post_id(value):
+    """把 4038 / https://www.123zyk.com/4038 / ?p=4038 统一解析成文章 ID。"""
+    if isinstance(value, int):
+        return value if 0 < value < 10_000_000 else None
+    s = str(value or "").strip()
+    if not s:
+        return None
+    if s.isdigit():
+        n = int(s)
+        return n if 0 < n < 10_000_000 else None
+    m = re.search(r"123zyk\.com/(?:archives/)?(\d+)", s, re.I)
+    if not m:
+        m = re.search(r"[?&]p=(\d+)", s)
+    if m:
+        n = int(m.group(1))
+        return n if 0 < n < 10_000_000 else None
+    return None
+
+
+def _is_pan_url(url):
+    try:
+        host = (urllib.parse.urlparse(str(url or "")).hostname or "").lower()
+    except Exception:
+        return False
+    if not host:
+        return False
+    return any(host == h or host.endswith("." + h) for h in _123ZYK_PAN_HINTS)
+
+
+def _123zyk_api(url, timeout=15):
+    req = urllib.request.Request(url, headers={
+        "User-Agent": UA,
+        "Accept": "application/json,text/plain,*/*",
+        "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+        "Referer": SOURCE_123ZYK_BASE + "/",
+    })
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        raw = r.read()
+    return json.loads(raw.decode("utf-8", "ignore"))
+
+
+def _strip_html_text(fragment):
+    s = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", str(fragment or ""))
+    s = re.sub(r"(?i)<br\s*/?>", "\n", s)
+    s = re.sub(r"(?i)</(p|div|li|h[1-6]|tr|section)>", "\n", s)
+    s = re.sub(r"<[^>]+>", " ", s)
+    s = html_lib.unescape(s).replace("\xa0", " ").replace("\u3000", " ")
+    lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in s.splitlines()]
+    return "\n".join(ln for ln in lines if ln)
+
+
+def _123zyk_title_parts(title):
+    t = re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", "", str(title or "")))).strip()
+    parts = [p.strip() for p in re.split(r"\s*[/／]\s*", t) if p.strip()]
+    zh = next((p for p in parts if has_cjk(p)), "")
+    en = next((p for p in parts if (not has_cjk(p)) and re.search(r"[A-Za-z]", p)), "")
+    if not zh:
+        zh = parts[0] if parts else t
+    if not en and len(parts) > 1:
+        en = " ".join(p for p in parts if p != zh)[:160]
+    return t, zh[:120], en[:160]
+
+
+def _parse_123zyk_version(text):
+    lines = [ln.strip() for ln in str(text or "").splitlines() if ln.strip()]
+    line = ""
+    for i, ln in enumerate(lines):
+        if ln in ("版本介绍", "版本介绍：", "版本介绍:"):
+            if i + 1 < len(lines) and "|" in lines[i + 1]:
+                line = lines[i + 1]
+                break
+        if "|" in ln and "容量" in ln and re.search(r"\d+(?:\.\d+)?\s*(?:GB|G|MB)", ln, re.I):
+            line = ln
+            break
+        if re.search(r"^v?\d+[\w.\-]*\s*[|｜]\s*容量", ln, re.I):
+            line = ln
+            break
+    line = re.sub(r"^版本介绍\s*[:：]?\s*", "", line).strip(" ｜|")
+    version = "v"
+    if not line:
+        return {"version": "", "version_line": "", "size": "", "size_gb": None,
+                "language": "", "has_trainer": False, "version_notes": []}
+    line = line[:240]
+    tokens = [x.strip() for x in re.split(r"[|｜]", line) if x.strip()]
+    mver = re.search(r"\b(v\d[\w.\-]*|ver(?:sion)?\.?\s*\d[\w.\-]*|build\.?\s*\d[\w.\-]*|\d{4}\.\d{1,2}\.\d{1,2})\b", line, re.I)
+    version = mver.group(1).strip() if mver else (tokens[0] if tokens and re.match(r"^[vV]?\d", tokens[0]) and len(tokens) > 1 else "")
+    msize = re.search(r"容量\s*[:：]?\s*(\d+(?:\.\d+)?)\s*(GB|G|MB)", line, re.I)
+    size = ""
+    size_gb = None
+    if msize:
+        val = float(msize.group(1))
+        unit = msize.group(2).upper()
+        size = f"{val:g}{'MB' if unit == 'MB' else 'GB'}"
+        size_gb = round(val / 1024.0 if unit == "MB" else val, 2)
+    language = ""
+    for tok in tokens:
+        if any(k in tok for k in ("中文", "语言", "英文", "英语")):
+            language = tok[:40]
+            break
+    has_trainer = "修改器" in line
+    skip_tokens = {t for t in tokens if t == version or t == language or "容量" in t}
+    notes = [t[:60] for t in tokens if t not in skip_tokens][:8]
+    return {
+        "version": version[:48],
+        "version_line": line,
+        "size": size,
+        "size_gb": size_gb,
+        "language": language,
+        "has_trainer": has_trainer,
+        "version_notes": notes,
+    }
+
+
+def _parse_123zyk_post(post):
+    pid = int(post.get("id") or 0)
+    raw_html = ((post.get("content") or {}).get("rendered") if isinstance(post.get("content"), dict) else post.get("content")) or ""
+    raw_title = ((post.get("title") or {}).get("rendered") if isinstance(post.get("title"), dict) else post.get("title")) or ""
+    title, name_zh, name_en = _123zyk_title_parts(raw_title)
+    text = _strip_html_text(raw_html)
+    # 简介：取第一段正常介绍文字
+    desc = ""
+    for pm in re.finditer(r"(?is)<p[^>]*>(.*?)</p>", raw_html):
+        pt = html_lib.unescape(re.sub(r"<[^>]+>", " ", pm.group(1)))
+        pt = re.sub(r"\s+", " ", pt).strip()
+        if len(pt) < 20 or len(pt) > 900:
+            continue
+        if re.search(r"(最低配置|推荐配置|需要\s*64\s*位|版本介绍|游戏下载|提取码|解压密码|安装路径)", pt):
+            continue
+        if re.search(r"https?://", pt):
+            continue
+        desc = pt[:380] + ("…" if len(pt) > 380 else "")
+        break
+    if not desc and text:
+        seg = re.split(r"游戏特色|游戏截图|配置要求|最低配置|版本介绍|更新内容|游戏下载", text)[0]
+        seg = re.sub(r"^.*?游戏介绍", "", seg, flags=re.S).strip()
+        if len(seg) > 40:
+            desc = re.sub(r"\s+", " ", seg)[:380]
+    ver = _parse_123zyk_version(text)
+    # 图片
+    images = []
+    for m in re.finditer(r"(?is)<img\b[^>]*>", raw_html):
+        tag = m.group(0)
+        um = re.search(r"""(?:data-original|data-lazy-src|data-src|src)\s*=\s*["']([^"']+)["']""", tag, re.I)
+        if not um:
+            continue
+        u = html_lib.unescape(um.group(1)).strip()
+        if not u.lower().startswith(("http://", "https://")):
+            continue
+        if re.search(r"\.(svg|ico)(\?|$)", u, re.I):
+            continue
+        if u not in images:
+            images.append(u)
+        if len(images) >= 12:
+            break
+    # 下载区
+    down_html = raw_html
+    idx = raw_html.rfind("游戏下载")
+    if idx >= 0:
+        down_html = raw_html[idx:]
+    downloads = []
+    seen_urls = set()
+    for m in re.finditer(r"(?is)(<p[^>]*>.*?</p>|<a\b[^>]*>.*?</a>)", down_html):
+        block = m.group(0)
+        for am in re.finditer(r"""(?is)<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>(.*?)</a>""", block):
+            u = html_lib.unescape(am.group(1)).strip()
+            if not u.lower().startswith(("http://", "https://")) or not _is_pan_url(u) or u in seen_urls:
+                continue
+            seen_urls.add(u)
+            block_txt = _strip_html_text(block).replace("\n", " ")
+            prefix = re.split(r"https?://", block_txt)[0]
+            prefix = re.sub(r"(点击|下载|网盘地址|地址|链接|[：:])", "", prefix).strip(" -·:：")
+            anchor_txt = _strip_html_text(am.group(2)).strip()
+            if not anchor_txt or anchor_txt.lower().startswith("http"):
+                anchor_txt = ""
+            raw_label = prefix or anchor_txt or "网盘"
+            label = raw_label[:16]
+            if "夸克" in label:
+                label = "夸克网盘"
+            elif "百度" in label or "baidu" in label.lower():
+                label = "百度网盘"
+            elif "阿里" in label:
+                label = "阿里云盘"
+            elif "迅雷" in label:
+                label = "迅雷云盘"
+            cm = re.search(r"(?:提取码|密码)\s*[:：]?\s*([A-Za-z0-9]{4})", block_txt)
+            downloads.append({"label": label, "url": u, "code": cm.group(1) if cm else ""})
+            if len(downloads) >= 8:
+                break
+        if len(downloads) >= 8:
+            break
+    modified = str(post.get("modified") or "").strip()
+    modified_ts = 0.0
+    if modified:
+        try:
+            modified_ts = datetime.fromisoformat(modified.replace("Z", "+00:00")).timestamp()
+        except Exception:
+            try:
+                modified_ts = datetime.strptime(modified[:19], "%Y-%m-%dT%H:%M:%S").timestamp()
+            except Exception:
+                modified_ts = 0.0
+    link = str(post.get("link") or "").strip()
+    if not link.lower().startswith(("http://", "https://")):
+        link = f"{SOURCE_123ZYK_BASE}/{pid}" if pid else ""
+    parsed = {
+        "provider": "123zyk",
+        "post_id": pid,
+        "url": link,
+        "title": title[:160],
+        "name_zh": name_zh,
+        "name_en": name_en,
+        "description": desc,
+        "images": images,
+        "downloads": downloads,
+        "modified": modified,
+        "modified_ts": modified_ts,
+        "is_mobile": ("手机版" in title) or ("手机" in title and "版" in title),
+    }
+    parsed.update(ver)
+    return parsed
+
+
+def _123zyk_search(query, limit=8, timeout=12):
+    q0 = str(query or "").strip()
+    if not q0:
+        return []
+    q = clean_query_name(q0) or q0
+    urls = [
+        f"{SOURCE_123ZYK_API}?search={urllib.parse.quote(q)}&per_page={max(1, min(limit, 12))}&_fields=id,modified,link,title,content",
+    ]
+    if q != q0:
+        urls.append(f"{SOURCE_123ZYK_API}?search={urllib.parse.quote(q0)}&per_page={max(1, min(limit, 12))}&_fields=id,modified,link,title,content")
+    posts = None
+    last_err = None
+    for url in urls:
+        try:
+            data = _123zyk_api(url, timeout=timeout)
+            if isinstance(data, list) and data:
+                posts = data
+                break
+            if isinstance(data, list):
+                posts = data
+        except Exception as ex:
+            last_err = ex
+    if posts is None:
+        if last_err:
+            raise last_err
+        return []
+    parsed = []
+    for p in posts:
+        try:
+            parsed.append(_parse_123zyk_post(p))
+        except Exception:
+            continue
+    qn = normalize_name(q)
+    def score(r):
+        best = 0
+        for alias in (r.get("name_zh"), r.get("name_en"), r.get("title")):
+            an = normalize_name(alias)
+            if not an or not qn:
+                continue
+            if an == qn:
+                best = max(best, 100)
+            elif an.startswith(qn) or qn.startswith(an):
+                best = max(best, 72 - min(18, abs(len(an) - len(qn))))
+            elif qn in an or an in qn:
+                best = max(best, 55 - min(15, abs(len(an) - len(qn))))
+        if r.get("is_mobile"):
+            best -= 25
+        return best
+    parsed.sort(key=lambda r: -score(r))
+    return parsed[:limit]
+
+
+def _123zyk_fetch_post(post_id, timeout=12):
+    pid = _123zyk_post_id(post_id)
+    if not pid:
+        raise ValueError("资源页编号无效")
+    data = _123zyk_api(f"{SOURCE_123ZYK_API}/{pid}?_fields=id,modified,link,title,content", timeout=timeout)
+    if not isinstance(data, dict) or not data.get("id"):
+        raise ValueError("资源页不存在或暂时无法访问")
+    return _parse_123zyk_post(data)
+
+
+def _source_record(parsed, prev=None):
+    now = int(time.time())
+    src = {
+        "provider": "123zyk",
+        "post_id": int(parsed.get("post_id") or 0),
+        "url": str(parsed.get("url") or ""),
+        "title": str(parsed.get("title") or ""),
+        "name_zh": str(parsed.get("name_zh") or ""),
+        "name_en": str(parsed.get("name_en") or ""),
+        "description": str(parsed.get("description") or ""),
+        "version": str(parsed.get("version") or ""),
+        "version_line": str(parsed.get("version_line") or ""),
+        "size": str(parsed.get("size") or ""),
+        "size_gb": parsed.get("size_gb"),
+        "language": str(parsed.get("language") or ""),
+        "has_trainer": bool(parsed.get("has_trainer")),
+        "version_notes": list(parsed.get("version_notes") or [])[:8],
+        "modified": str(parsed.get("modified") or ""),
+        "modified_ts": float(parsed.get("modified_ts") or 0),
+        "downloads": [
+            {"label": str(d.get("label") or "网盘"), "url": str(d.get("url") or ""), "code": str(d.get("code") or "")}
+            for d in (parsed.get("downloads") or []) if _is_pan_url(d.get("url"))
+        ][:8],
+        "images": [str(u) for u in (parsed.get("images") or []) if str(u).lower().startswith(("http://", "https://"))][:12],
+        "checked_at": now,
+        "latest_version": str(parsed.get("version") or ""),
+        "latest_version_line": str(parsed.get("version_line") or ""),
+        "latest_modified": str(parsed.get("modified") or ""),
+        "latest_modified_ts": float(parsed.get("modified_ts") or 0),
+        "update_available": False,
+    }
+    src["ack_modified_ts"] = src["modified_ts"]
+    src["ack_version"] = src["version"]
+    return src
+
+
+def _download_123zyk_cover(game, image_urls):
+    gid = game.get("id")
+    if not gid:
+        return False
+    for url in image_urls or []:
+        if not str(url).lower().startswith(("http://", "https://")):
+            continue
+        try:
+            raw = http_fetch(url, timeout=18, headers={
+                "Referer": SOURCE_123ZYK_BASE + "/",
+                "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+            })
+        except Exception:
+            continue
+        if not raw or len(raw) < 1200 or len(raw) > 18 * 1024 * 1024:
+            continue
+        if raw[:3] == b"\xff\xd8\xff":
+            ext = "jpg"
+        elif raw[:8] == b"\x89PNG\r\n\x1a\n":
+            ext = "png"
+        elif raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+            ext = "webp"
+        else:
+            continue
+        try:
+            COVER_DIR.mkdir(parents=True, exist_ok=True)
+            _remove_custom_covers(gid)
+            dest = COVER_DIR / f"{gid}_custom.{ext}"
+            tmp = COVER_DIR / f"{gid}_custom.tmp"
+            with open(tmp, "wb") as f:
+                f.write(raw)
+            os.replace(tmp, dest)
+        except Exception:
+            try:
+                os.remove(COVER_DIR / f"{gid}_custom.tmp")
+            except Exception:
+                pass
+            continue
+        now = int(time.time())
+        rel = f"covers/{dest.name}"
+        game["cover_custom"] = rel
+        game["cover"] = rel
+        game["cover_ts"] = now
+        game["hero"] = rel
+        game["hero_custom"] = True
+        game["hero_ts"] = now
+        game["cover_source"] = "123zyk"
+        game["steam_synced_at"] = now
+        return True
+    return False
+
+
+def apply_123zyk_to_game(game, parsed, force_cover=False):
+    """把资源页资料写进游戏记录；默认保留用户自定义封面。"""
+    prev = game.get("source") if isinstance(game.get("source"), dict) else None
+    src = _source_record(parsed, prev)
+    game["source"] = src
+    if parsed.get("size_gb") and not game.get("size_gb"):
+        game["size_gb"] = parsed["size_gb"]
+    cover_ok = False
+    custom_kept = False
+    cover_rel = str(game.get("cover_custom") or "")
+    cover_exists = bool(game.get("cover")) and bool(cover_rel) and (BASE / cover_rel).is_file()
+    cur_src = str(game.get("cover_source") or "").lower()
+    need_cover = bool(parsed.get("images")) and (
+        force_cover or not game.get("cover") or not cover_exists or cur_src == "123zyk"
+    )
+    if cur_src == "custom" and cover_exists and not force_cover:
+        need_cover = False
+        custom_kept = True
+    elif need_cover:
+        cover_ok = _download_123zyk_cover(game, parsed.get("images") or [])
+        if not cover_ok and cover_exists and cur_src == "custom":
+            custom_kept = True
+    return {"cover_ok": cover_ok, "custom_kept": custom_kept}
+
+
+def _123zyk_find_match(name, exe_stem=""):
+    """按名称精确匹配（忽略标点/空格）资源页，避免自动回退时配错游戏。"""
+    queries = []
+    for q in (name, clean_query_name(name), prettify_exe_stem(exe_stem)):
+        q = str(q or "").strip()
+        if q and q not in queries:
+            queries.append(q)
+    for q in queries[:3]:
+        qn = normalize_name(q)
+        if not qn or len(qn) < 2:
+            continue
+        try:
+            results = _123zyk_search(q, limit=6, timeout=10)
+        except Exception:
+            continue
+        for r in results:
+            aliases = (r.get("name_zh"), r.get("name_en"), r.get("title"))
+            if any(normalize_name(a) == qn for a in aliases if a):
+                return r
+    return None
+
+
+def auto_123zyk_fallback(game):
+    parsed = None
+    src = game.get("source") if isinstance(game.get("source"), dict) else {}
+    if src.get("provider") == "123zyk" and src.get("post_id"):
+        try:
+            parsed = _123zyk_fetch_post(int(src["post_id"]), timeout=10)
+        except Exception:
+            parsed = None
+    if parsed is None:
+        parsed = _123zyk_find_match(game.get("name"), Path(str(game.get("exe") or "")).stem)
+    if not parsed:
+        return False, ""
+    try:
+        res = apply_123zyk_to_game(game, parsed, force_cover=False)
+    except Exception:
+        log("auto_123zyk_fallback apply error: " + traceback.format_exc().splitlines()[-1])
+        return False, ""
+    if res.get("cover_ok"):
+        return True, "Steam 没找到，已从 123资源库 补全封面和资料"
+    if res.get("custom_kept"):
+        return True, "已关联 123资源库 资料（保留你的自定义封面）"
+    return True, "已从 123资源库 补全游戏资料"
+
+
+def check_123zyk_updates(game_id=None):
+    data = load_data()
+    games = [g for g in data.get("games", []) if isinstance(g.get("source"), dict) and g["source"].get("provider") == "123zyk" and g["source"].get("post_id")]
+    if game_id:
+        games = [g for g in games if g.get("id") == game_id]
+        if not games:
+            return {"checked": 0, "updated": [], "errors": ["这款游戏还没有关联 123 资源库页面"], "update_available": False}
+    games = games[:60]
+    if not games:
+        return {"checked": 0, "updated": [], "errors": [], "message": "还没有游戏关联 123 资源库页面"}
+
+    def work(g):
+        try:
+            return g.get("id"), _123zyk_fetch_post(int(g["source"]["post_id"]), timeout=12), None
+        except Exception as ex:
+            return g.get("id"), None, str(ex)[:80]
+
+    results = []
+    with ThreadPoolExecutor(max_workers=min(3, len(games))) as ex:
+        futs = [ex.submit(work, g) for g in games]
+        for fut in as_completed(futs):
+            try:
+                results.append(fut.result())
+            except Exception as ex:
+                results.append((None, None, str(ex)[:80]))
+    fresh = load_data()
+    by_id = {g.get("id"): g for g in fresh.get("games", [])}
+    updated = []
+    errors = []
+    now = int(time.time())
+    for gid, parsed, err in results:
+        g = by_id.get(gid)
+        if not g or not isinstance(g.get("source"), dict):
+            continue
+        src = g["source"]
+        if err or not parsed:
+            errors.append((g.get("name") or gid) + "：" + (err or "读取失败"))
+            continue
+        src["checked_at"] = now
+        src["downloads"] = [
+            {"label": str(d.get("label") or "网盘"), "url": str(d.get("url") or ""), "code": str(d.get("code") or "")}
+            for d in (parsed.get("downloads") or []) if _is_pan_url(d.get("url"))
+        ][:8]
+        if parsed.get("images"):
+            src["images"] = parsed["images"][:12]
+        new_ts = float(parsed.get("modified_ts") or 0)
+        new_ver = str(parsed.get("version") or "")
+        seen_ts = max(float(src.get("modified_ts") or 0), float(src.get("ack_modified_ts") or 0))
+        seen_ver = str(src.get("ack_version") if src.get("ack_version") is not None else (src.get("version") or ""))
+        has_update = (new_ts > seen_ts + 1) or bool(new_ver and seen_ver and new_ver != seen_ver)
+        src["latest_version"] = new_ver
+        src["latest_version_line"] = str(parsed.get("version_line") or "")
+        src["latest_modified"] = str(parsed.get("modified") or "")
+        src["latest_modified_ts"] = new_ts
+        src["update_available"] = bool(has_update)
+        if has_update:
+            updated.append(g.get("name") or gid)
+    if games:
+        save_data(fresh)
+    target_src = None
+    if game_id:
+        g = by_id.get(game_id) or {}
+        target_src = g.get("source") if isinstance(g.get("source"), dict) else None
+    return {
+        "checked": len(games) - len(errors),
+        "updated": updated,
+        "errors": errors,
+        "update_available": bool(target_src and target_src.get("update_available")),
+    }
+
+
+# ----------------------------------------------------------------------------
 # 自动扫描（游戏 + 修改器）
 # ----------------------------------------------------------------------------
 SKIP_DIR_NAMES = {
@@ -1217,6 +1750,176 @@ RUNTIME_DIR_NAMES = {
 }
 PF_ALLOW = ("steam", "epic games", "gog", "ubisoft", "wegame", "rockstar", "xboxgames", "ea games", "origin", "battle.net")
 HUB_DIR_LOWER = os.path.normcase(str(BASE)).lower()
+
+_LAUNCH_NOTE_CACHE = {}
+_LAUNCH_NOTE_LOCK = threading.Lock()
+_LAUNCH_NOTE_TTL = 240.0
+
+
+def _read_text_auto(path, max_bytes=96 * 1024):
+    try:
+        raw = Path(path).read_bytes()[:max_bytes]
+    except Exception:
+        return ""
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        encs = ("utf-16", "utf-8-sig", "gb18030")
+    else:
+        encs = ("utf-8-sig", "utf-8", "gb18030", "big5", "latin-1")
+    for enc in encs:
+        try:
+            return raw.decode(enc)
+        except Exception:
+            continue
+    return ""
+
+
+def _is_within_dir(child, parent):
+    try:
+        cp = os.path.normcase(os.path.abspath(str(child)))
+        pp = os.path.normcase(os.path.abspath(str(parent)))
+        return os.path.commonpath([cp, pp]) == pp
+    except Exception:
+        return False
+
+
+def _find_launch_note_file(root):
+    queue = [(root, 0)]
+    checked = 0
+    best = None
+    while queue and checked < 500:
+        d, depth = queue.pop(0)
+        try:
+            with os.scandir(d) as it:
+                entries = list(it)
+        except OSError:
+            continue
+        checked += 1
+        for e in entries:
+            try:
+                if e.is_file(follow_symlinks=False):
+                    nm = e.name
+                    low = nm.lower()
+                    if low.endswith((".txt", ".md", ".rtf")) and any(k in nm for k in ("启动说明", "启动必看", "启动", "游戏说明")):
+                        pri = 0 if "启动说明" in nm else (1 if "启动" in nm else 2)
+                        try:
+                            dist = len(Path(e.path).relative_to(root).parts) - 1
+                        except Exception:
+                            dist = 9
+                        cand = (pri, dist, nm)
+                        if best is None or cand < best:
+                            best = cand
+                            best_path = e.path
+                elif e.is_dir(follow_symlinks=False) and depth < 2:
+                    sl = e.name.lower()
+                    if e.name.startswith(".") or sl in SKIP_DIR_NAMES or sl in (
+                        "redist", "_commonredist", "redistributables", "support", "supportfiles",
+                        "engine", "content", "paks", "__pycache__", "node_modules",
+                    ):
+                        continue
+                    queue.append((e.path, depth + 1))
+            except OSError:
+                continue
+    return best_path if best else ""
+
+
+def _collect_game_exes(root, max_exes=320, max_dirs=180):
+    out = []
+    queue = [(root, 0)]
+    seen = 0
+    while queue and len(out) < max_exes and seen < max_dirs:
+        d, depth = queue.pop(0)
+        seen += 1
+        try:
+            with os.scandir(d) as it:
+                entries = list(it)
+        except OSError:
+            continue
+        for e in entries:
+            try:
+                if e.is_file(follow_symlinks=False):
+                    if e.name.lower().endswith(".exe"):
+                        try:
+                            sz = e.stat(follow_symlinks=False).st_size
+                        except OSError:
+                            sz = 0
+                        out.append((e.path, e.name, sz))
+                elif e.is_dir(follow_symlinks=False) and depth < 5:
+                    sl = e.name.lower()
+                    if e.name.startswith(".") or sl in SKIP_DIR_NAMES or sl in (
+                        "redist", "_commonredist", "redistributables", "__pycache__", "node_modules",
+                    ):
+                        continue
+                    queue.append((e.path, depth + 1))
+            except OSError:
+                continue
+    return out
+
+
+def find_launch_note_info(root, preferred_exe="", use_cache=True):
+    """读取游戏目录里的“游戏启动说明”并找出说明里提到的启动 exe。"""
+    root = str(root or "").strip()
+    if not root or not os.path.isdir(root):
+        return {"found": False}
+    root = os.path.normpath(root)
+    pre = os.path.normcase(str(preferred_exe or ""))
+    cache_key = (os.path.normcase(root), pre)
+    now = time.time()
+    if use_cache:
+        with _LAUNCH_NOTE_LOCK:
+            hit = _LAUNCH_NOTE_CACHE.get(cache_key)
+            if hit and now - hit[0] < _LAUNCH_NOTE_TTL:
+                return copy.deepcopy(hit[1])
+    note_file = _find_launch_note_file(root)
+    if not note_file:
+        res = {"found": False}
+    else:
+        text = _read_text_auto(note_file) or ""
+        low_text = text.casefold()
+        mentioned = []
+        for p, nm, sz in _collect_game_exes(root):
+            pos = low_text.find(nm.casefold())
+            if pos < 0:
+                continue
+            try:
+                helper = 1 if is_helper_exe(nm) else 0
+            except Exception:
+                helper = 0
+            try:
+                nongame = 1 if is_non_game_exe(nm, p) else 0
+            except Exception:
+                nongame = 0
+            try:
+                dist = len(Path(p).relative_to(root).parts) - 1
+            except Exception:
+                dist = 9
+            mentioned.append((helper, nongame, pos, dist, -int(sz or 0), p, nm))
+        mentioned.sort(key=lambda x: x[:5])
+        chosen = mentioned[0] if mentioned else None
+        res = {
+            "found": True,
+            "file": note_file,
+            "file_name": os.path.basename(note_file),
+            "text": text[:1200],
+            "exe": chosen[5] if chosen else "",
+            "exe_name": chosen[6] if chosen else "",
+        }
+    if use_cache:
+        with _LAUNCH_NOTE_LOCK:
+            _LAUNCH_NOTE_CACHE[cache_key] = (now, copy.deepcopy(res))
+    return res
+
+
+def path_warning_for(root):
+    """资源站建议安装路径只用英文/数字；发现中文或明显特殊符号时提示。"""
+    root = str(root or "").strip()
+    if not root:
+        return ""
+    drive, tail = os.path.splitdrive(root)
+    if re.search(r"[^\x00-\x7f]", tail or root):
+        return "路径里有中文或特殊符号，部分游戏可能启动失败或读档异常，建议改成纯英文、数字路径。"
+    if re.search(r"[^\w\s.\\/\-\(\)\[\]]", tail or root):
+        return "路径里有特殊符号，部分游戏可能启动失败，建议改成纯英文、数字路径。"
+    return ""
 
 
 def fixed_drives():
@@ -5532,6 +6235,24 @@ def scan_all(roots, data, job_upd=None):
                     break
                 d = d.parent
         name = c.get("steam_name") or guess_game_name(c["exe"], c["root"])
+        launch_note = None
+        path_warn = path_warning_for(c["root"])
+        if c.get("source") != "steam":
+            try:
+                note = find_launch_note_info(c["root"], preferred_exe=c["exe"], use_cache=False)
+                if note.get("found"):
+                    suggested = str(note.get("exe") or "")
+                    if suggested and os.path.isfile(suggested) and _is_within_dir(suggested, c["root"]):
+                        c["exe"] = suggested
+                        name = guess_game_name(suggested, c["root"])
+                    launch_note = {
+                        "file_name": note.get("file_name") or "",
+                        "text": (note.get("text") or "")[:300],
+                        "exe_name": note.get("exe_name") or "",
+                        "used": bool(note.get("exe") and os.path.normcase(note.get("exe")) == os.path.normcase(c["exe"])),
+                    }
+            except Exception:
+                log("scan launch_note error: " + traceback.format_exc().splitlines()[-1])
         results.append({
             "exe": c["exe"],
             "root": c["root"],
@@ -5540,6 +6261,8 @@ def scan_all(roots, data, job_upd=None):
             "steam_appid": appid,
             "source": c.get("source", "folder"),
             "signals": sorted(sig),
+            "launch_note": launch_note,
+            "path_warning": path_warn,
         })
 
     results.sort(key=lambda x: (-(x.get("size_gb") or 0), x["name"].lower()))
@@ -6346,6 +7069,32 @@ def build_state():
         backups = list_save_backups(g.get("id") or "", limit=30)
         g["save_backups"] = backups
         g["save_last_backup"] = backups[0] if backups else None
+        # 123 资源库来源与“游戏启动说明”
+        src = g.get("source") if isinstance(g.get("source"), dict) else None
+        if src:
+            if src.get("provider") == "123zyk":
+                src["downloads"] = [
+                    d for d in (src.get("downloads") or [])
+                    if isinstance(d, dict) and _is_pan_url(d.get("url"))
+                ][:8]
+            g["source"] = src
+        else:
+            g["source"] = None
+        try:
+            note = find_launch_note_info(root_dir, preferred_exe=exe) if (exists and root_dir) else {"found": False}
+        except Exception:
+            note = {"found": False}
+        if note.get("found"):
+            g["launch_note"] = {
+                "file_name": note.get("file_name") or "",
+                "text": (note.get("text") or "")[:600],
+                "exe": note.get("exe") or "",
+                "exe_name": note.get("exe_name") or "",
+                "matches_exe": bool(note.get("exe") and os.path.normcase(note.get("exe")) == os.path.normcase(exe)),
+            }
+        else:
+            g["launch_note"] = None
+        g["path_warning"] = path_warning_for(root_dir) if exists else ""
         games_out.append(g)
 
     last_mig = _last_migration_map(games_out)
@@ -6687,6 +7436,11 @@ class Handler(BaseHTTPRequestHandler):
                 "/api/steam_apply": self._api_steam_apply,
                 "/api/steam_clear": self._api_steam_clear,
                 "/api/metadata_search": self._api_metadata_search,
+                "/api/source_search": self._api_source_search,
+                "/api/source_apply": self._api_source_apply,
+                "/api/source_check": self._api_source_check,
+                "/api/source_ack": self._api_source_ack,
+                "/api/apply_launch_note": self._api_apply_launch_note,
                 "/api/cover_apply_external": self._api_cover_apply_external,
                 "/api/metadata_settings_save": self._api_metadata_settings_save,
                 "/api/cover_set": self._api_cover_set,
@@ -7162,6 +7916,18 @@ class Handler(BaseHTTPRequestHandler):
         if any(g.get("exe", "").lower() == path.lower() for g in data.get("games", [])):
             return self._err("这款游戏已经在列表里了")
         name = str(body.get("name") or "").strip() or Path(path).stem
+        source = None
+        source_warning = ""
+        post_id = _123zyk_post_id(body.get("source_post_id") or body.get("source_url") or "")
+        if post_id:
+            try:
+                parsed = _123zyk_fetch_post(post_id)
+                source = _source_record(parsed)
+                if not str(body.get("name") or "").strip() and parsed.get("name_zh"):
+                    name = parsed["name_zh"]
+            except Exception as ex:
+                source_warning = "已添加游戏，但读取 123 资源库资料失败：" + str(ex)[:80]
+                log("add_game source error: " + traceback.format_exc().splitlines()[-1])
         gid = "g_" + secrets.token_hex(4)
         color = PALETTE[len(data["games"]) % len(PALETTE)]
         data.setdefault("games", []).append(
@@ -7174,7 +7940,7 @@ class Handler(BaseHTTPRequestHandler):
                 "run_names": [],
                 "icon": "",
                 "color": color,
-                "size_gb": None,
+                "size_gb": (source or {}).get("size_gb") if source else None,
                 "favorite": False,
                 "notes": str(body.get("notes") or "").strip(),
                 "last_played": None,
@@ -7188,10 +7954,11 @@ class Handler(BaseHTTPRequestHandler):
                 "hero_custom": False,
                 "cover_ts": 0,
                 "hero_ts": 0,
+                "source": source,
             }
         )
         save_data(data)
-        self._ok(id=gid, name=name)
+        self._ok(id=gid, name=name, source_warning=source_warning)
 
     def _api_remove_game(self, body):
         gid = body.get("id")
@@ -7955,12 +8722,126 @@ class Handler(BaseHTTPRequestHandler):
                 tgt = by_id.get(res_g["id"])
                 if not tgt:
                     continue
-                for k in ("name", "steam_appid", "steam", "cover", "hero", "cover_ts", "hero_ts", "steam_synced_at"):
+                for k in ("name", "steam_appid", "steam", "cover", "hero", "cover_ts", "hero_ts", "steam_synced_at",
+                          "cover_custom", "hero_custom", "cover_source", "source", "size_gb"):
                     if k in res_g:
                         tgt[k] = res_g[k]
                 enriched += 1
             save_data(fresh)
         self._ok(added=len(added_ids), trainers_added=added_trainers, enriched=enriched, skipped=skipped)
+
+    # ---------- 123 资源库联动 ----------
+    def _api_source_search(self, body):
+        query = str(body.get("query") or "").strip()
+        if not query:
+            return self._err("请输入游戏名")
+        try:
+            results = _123zyk_search(query, limit=8)
+        except Exception as ex:
+            log("source_search error: " + traceback.format_exc())
+            return self._err("连接 123 资源库失败，请检查网络后重试：" + str(ex)[:80])
+        self._ok(results=results)
+
+    def _api_source_apply(self, body):
+        gid = body.get("game_id")
+        post_id = _123zyk_post_id(body.get("post_id") or body.get("url") or "")
+        if not post_id:
+            return self._err("缺少 123 资源库页面编号")
+        data = load_data()
+        game = next((g for g in data.get("games", []) if g.get("id") == gid), None)
+        if not game:
+            return self._err("游戏不存在")
+        try:
+            parsed = _123zyk_fetch_post(post_id)
+        except Exception as ex:
+            log("source_apply error: " + traceback.format_exc())
+            return self._err("读取 123 资源库页面失败：" + str(ex)[:80])
+        res = apply_123zyk_to_game(game, parsed, force_cover=bool(body.get("force_cover")))
+        save_data(data)
+        name = game.get("name") or "游戏"
+        if res.get("cover_ok"):
+            msg = f"已用 123资源库 资料补全「{name}」的封面和简介"
+        elif res.get("custom_kept"):
+            msg = f"已用 123资源库 补全「{name}」的资料（保留了你的自定义封面）"
+        else:
+            msg = f"已用 123资源库 补全「{name}」的资料"
+        self._ok(game_id=gid, source=game.get("source"), cover=game.get("cover"),
+                  cover_ok=bool(res.get("cover_ok")), custom_kept=bool(res.get("custom_kept")), message=msg)
+
+    def _api_source_check(self, body):
+        game_id = body.get("game_id") or None
+        try:
+            res = check_123zyk_updates(game_id)
+        except Exception as ex:
+            log("source_check error: " + traceback.format_exc())
+            return self._err("检查更新失败：" + str(ex)[:80])
+        updated = res.get("updated") or []
+        errors = res.get("errors") or []
+        if game_id:
+            if res.get("update_available"):
+                msg = "资源页有更新，可以点「重新获取资料」刷新；也可以先去原页面看看"
+            elif errors:
+                msg = "检查失败：" + errors[0]
+            else:
+                msg = "已是最新，没有发现资源页改动"
+        else:
+            if res.get("checked", 0) <= 0 and errors:
+                msg = "检查失败：" + errors[0]
+            elif updated:
+                msg = f"检查了 {res.get('checked', 0)} 款，发现 {len(updated)} 款资源页有更新：" + "、".join(updated[:4]) + ("…" if len(updated) > 4 else "")
+            elif errors:
+                msg = f"检查了 {res.get('checked', 0)} 款，没有发现更新；{len(errors)} 款读取失败"
+            else:
+                msg = f"检查了 {res.get('checked', 0)} 款，都是最新的"
+        self._ok(message=msg, **res)
+
+    def _api_source_ack(self, body):
+        gid = body.get("game_id")
+        data = load_data()
+        game = next((g for g in data.get("games", []) if g.get("id") == gid), None)
+        if not game:
+            return self._err("游戏不存在")
+        src = game.get("source")
+        if not isinstance(src, dict) or src.get("provider") != "123zyk":
+            return self._err("这款游戏还没有关联 123 资源库页面")
+        src["ack_modified_ts"] = float(src.get("latest_modified_ts") or src.get("modified_ts") or 0)
+        src["ack_version"] = str(src.get("latest_version") or src.get("version") or "")
+        src["update_available"] = False
+        game["source"] = src
+        save_data(data)
+        self._ok(message="好的，这次更新先忽略；下次资源页再改动时还会提醒")
+
+    def _api_apply_launch_note(self, body):
+        gid = body.get("game_id")
+        data = load_data()
+        game = next((g for g in data.get("games", []) if g.get("id") == gid), None)
+        if not game:
+            return self._err("游戏不存在")
+        exe = str(game.get("exe") or "")
+        if not exe or not os.path.isfile(exe):
+            return self._err("游戏主程序不存在，请先重新定位")
+        root = compute_game_root(os.path.dirname(exe))
+        info = find_launch_note_info(root, preferred_exe=exe, use_cache=False)
+        if not info.get("found"):
+            return self._err("没有在游戏目录里找到“游戏启动说明”")
+        suggested = str(info.get("exe") or "")
+        if not suggested or not os.path.isfile(suggested):
+            return self._err("说明了启动文件，但在游戏目录里没找到对应的 .exe")
+        if not _is_within_dir(suggested, root):
+            return self._err("说明里的启动文件不在游戏目录内，已拒绝修改")
+        if os.path.normcase(os.path.abspath(suggested)) == os.path.normcase(os.path.abspath(exe)):
+            return self._ok(message="当前启动程序就是“游戏启动说明”里写的文件", exe=exe)
+        game["exe"] = suggested
+        game["root_dir"] = ""
+        save_data(data)
+        try:
+            with _LAUNCH_NOTE_LOCK:
+                for k in list(_LAUNCH_NOTE_CACHE.keys()):
+                    if k[0] == os.path.normcase(root):
+                        _LAUNCH_NOTE_CACHE.pop(k, None)
+        except Exception:
+            pass
+        self._ok(exe=suggested, message="已改成“游戏启动说明”里写的启动程序：" + os.path.basename(suggested))
 
     # ---------- Steam 信息 / 封面 ----------
     def _api_steam_sync(self, body):
@@ -8016,7 +8897,7 @@ class Handler(BaseHTTPRequestHandler):
                             tgt = next((x for x in fresh.get("games", []) if x["id"] == res_g["id"]), None)
                             if tgt:
                                 for k in ("steam_appid", "steam", "cover", "hero", "cover_ts", "hero_ts", "steam_synced_at",
-                                          "cover_custom", "hero_custom", "cover_source"):
+                                          "cover_custom", "hero_custom", "cover_source", "source", "size_gb"):
                                     if k in res_g:
                                         tgt[k] = res_g[k]
                                 save_data(fresh)

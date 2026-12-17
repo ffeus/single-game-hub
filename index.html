@@ -803,6 +803,66 @@ svg{display:block; flex:none}
   .bp-footer{padding:6px 20px 10px} .bp-hints{padding:6px 20px 12px}
   .bp-nav{display:none}
 }
+/* ---------- 123 资源库联动 ---------- */
+.src-pill.source123{color:#ffd166; border-color:rgba(255,196,61,.32); background:rgba(255,196,61,.1)}
+.badge.src-upd{background:rgba(250,204,21,.18); color:#f5d05a; border:1px solid rgba(250,204,21,.4)}
+.source-box{background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:14px; padding:12px 14px; display:flex; flex-direction:column; gap:9px}
+.source-box.has-update{border-color:rgba(250,204,21,.38); background:rgba(250,204,21,.045)}
+.src-title-line{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap}
+.src-title-line strong{font-size:13.5px; color:#eef2f8}
+.src-meta-line{display:flex; gap:6px 14px; flex-wrap:wrap; font-size:12px; color:var(--muted)}
+.src-meta-line b{color:#cfd6e4; font-weight:600}
+.src-update-bar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:9px 11px; border-radius:11px; background:rgba(250,204,21,.08); border:1px solid rgba(250,204,21,.25)}
+.src-update-bar>div:first-child{flex:1; min-width:180px; display:flex; flex-direction:column; gap:2px}
+.src-update-bar strong{font-size:12.5px; color:#f5d05a}
+.src-update-bar span{font-size:11.5px; color:#d8c98f}
+.src-actions{display:flex; gap:6px; flex-wrap:wrap}
+.src-ok-line{font-size:11.5px; color:var(--dim)}
+.src-downloads{display:flex; gap:7px; flex-wrap:wrap; align-items:center}
+.src-downloads a{text-decoration:none}
+.src-guide-list{margin:0; padding-left:19px; display:flex; flex-direction:column; gap:5px; font-size:12.5px; color:#aeb7c8; line-height:1.65}
+.src-guide-list a, .source-box a, .adv-body a{color:#8fd4ff}
+.hub-warn{display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 12px; border:1px solid rgba(250,204,21,.3); border-radius:13px; background:rgba(250,204,21,.055)}
+.hub-warn>div:first-child{flex:1; min-width:180px; display:flex; flex-direction:column; gap:2px}
+.hub-warn strong{font-size:12.5px; color:#f5d05a}
+.hub-warn span{font-size:11.5px; color:#d8c98f; line-height:1.55}
+.hub-ok{font-size:11.5px; color:var(--dim); padding:0 2px}
+.src-search-row{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.src-search-row .input{flex:1; min-width:220px}
+.src-tools-row{display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:10px}
+.src-tools-row a{text-decoration:none}
+.src-results{display:flex; flex-direction:column; gap:10px; margin-top:12px}
+.src-res{display:flex; gap:12px; padding:11px 12px; border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.025)}
+.src-res-thumb{width:168px; height:95px; object-fit:cover; border-radius:9px; flex:none; background:#0a0e16; border:1px solid var(--line)}
+.src-res-main{flex:1; min-width:0; display:flex; flex-direction:column; gap:5px}
+.src-res-main strong{font-size:13.5px; color:#eef2f8; display:flex; align-items:baseline; gap:7px; flex-wrap:wrap}
+.src-res-main strong em{font-style:normal; font-size:11.5px; color:var(--dim); font-weight:500}
+.src-res-tags{display:flex; gap:5px; flex-wrap:wrap}
+.src-res-tags span{font-size:10.5px; padding:2px 7px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--muted)}
+.src-res-main p{margin:1px 0 2px; font-size:12px; color:#aeb7c8; line-height:1.6; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.src-res-actions, .src-res-apply{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
+.src-res-actions a{text-decoration:none}
+.src-res-apply .select{max-width:250px; height:34px; font-size:12px}
+.add-src-hint{margin-top:7px; line-height:1.6}
+.add-src-list{display:flex; flex-direction:column; gap:6px; margin-top:8px}
+.add-src-row{display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--line); border-radius:11px; background:rgba(255,255,255,.025)}
+.add-src-main{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px}
+.add-src-main strong{font-size:12.5px; color:#e8ecf4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.add-src-main span{font-size:11px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.src-picked{display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid rgba(200,255,61,.3); border-radius:11px; background:rgba(200,255,61,.06); margin-top:8px}
+.src-picked>div{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px}
+.src-picked strong{font-size:12.5px; color:#eef2f8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.src-picked span{font-size:11px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.scan-note{font-size:11px; color:var(--dim); line-height:1.5}
+.scan-note.ok{color:#9bdc9b}
+.scan-note.warn{color:#f5d05a}
+.src-quick{display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:10px}
+.src-quick .tagchip{cursor:pointer; border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--muted); padding:3px 9px; border-radius:999px; font-size:11.5px}
+.src-quick .tagchip:hover{color:#dfe5f0; border-color:rgba(255,255,255,.22)}
+@media (max-width:640px){
+  .src-res{flex-direction:column}
+  .src-res-thumb{width:100%; height:150px}
+}
 </style>
 </head>
 <body>
@@ -863,6 +923,7 @@ svg{display:block; flex:none}
         <button class="btn ghost" data-action="cache-manage" title="查看封面、图标和缓存占用，并清理没用到的缓存文件">封面缓存</button>
         <button class="btn ghost" data-action="sync-covers" id="btnSyncCovers" title="从 Steam 补全缺失的封面和游戏介绍">补全封面</button>
         <button class="btn ghost" data-action="clean-missing" id="btnCleanMissing" style="display:none" title="从列表移除文件已经不存在的游戏条目，不会删除硬盘文件">清理失效</button>
+        <button class="btn ghost" id="btnSource" data-action="source-open-modal" title="搜索 123 资源库、查看安装步骤，检查已入库游戏的资源页更新">资源库</button>
         <button class="btn ghost" id="btnAddGame" data-action="add-game">＋ 添加游戏</button>
         <button class="btn primary" data-action="scan-open" id="btnScan" title="扫描各盘和 Steam 库，自动发现没入库的游戏">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2M11 8v6M8 11h6"/></svg>
@@ -910,6 +971,9 @@ svg{display:block; flex:none}
 
 <script>
 const TOKEN = "__API_TOKEN__";
+const SOURCE_HOME_URL = 'https://www.123zyk.com/';
+const SOURCE_HELP_URL = 'https://www.123zyk.com/8957';
+const SOURCE_RUNTIME_URL = 'https://123zyk.com/41/';
 const $ = (sel, root = document) => root.querySelector(sel);
 
 const ICON = {
@@ -1000,6 +1064,14 @@ const state = {
   shareImportCode: '',
   shareImporting: false,
   bigPicture: { open: false, index: 0, padConnected: false, padName: '' },
+  // 123 资源库联动
+  sourceOpen: false,
+  sourceQuery: '',
+  sourceResults: null,
+  sourceSearching: false,
+  sourceError: '',
+  sourceChecking: false,
+  sourceApplyingIdx: -1,
 };
 
 const SCAN = { timer: null };
@@ -1020,6 +1092,20 @@ function fmtSize(gb){
 function fmtTime(s){
   if (!s) return '';
   return String(s).length >= 16 ? String(s).slice(5, 16) : String(s);
+}
+function fmtIsoShort(s){
+  const t = String(s || '').replace('T', ' ');
+  return t.length >= 16 ? t.slice(5, 16) : t;
+}
+function fmtUnix(ts){
+  const n = Number(ts) || 0;
+  if (!n) return '';
+  const d = new Date(n * 1000);
+  const p = x => String(x).padStart(2, '0');
+  return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function normalizeForMatch(s){
+  return String(s || '').toLowerCase().replace(/[^0-9a-z\u4e00-\u9fff]+/g, '');
 }
 function fmtBytesShort(n){
   n = Number(n) || 0;
@@ -1142,6 +1228,12 @@ function renderHero(){
     const missN = state.games.filter(g => !g.exists).length;
     cleanBtn.style.display = missN > 0 ? '' : 'none';
     cleanBtn.textContent = `清理失效 (${missN})`;
+  }
+  const srcBtn = $('#btnSource');
+  if (srcBtn) {
+    const updN = state.games.filter(g => g.source && g.source.update_available).length;
+    srcBtn.textContent = updN > 0 ? `资源库 (${updN})` : '资源库';
+    srcBtn.title = updN > 0 ? `123 资源库：有 ${updN} 款游戏的资源页更新了` : '搜索 123 资源库、查看安装步骤，检查已入库游戏的资源页更新';
   }
 }
 
@@ -1267,11 +1359,13 @@ function cardHTML(g){
   if (trs.length) badges.push(`<span class="badge trainer">${ICON.bolt}<span>有修改器</span></span>`);
   if (g.rating > 0) badges.push(`<span class="badge rating">★ ${Number(g.rating)}</span>`);
   if (g.running) badges.push(`<span class="badge live"><i class="dot"></i><span>正在玩</span></span>`);
+  const src = (g.source && g.source.provider === '123zyk') ? g.source : null;
+  if (src && src.update_available) badges.push(`<span class="badge src-upd">资源有更新</span>`);
 
   const playTxt = g.running
     ? ('正在玩 ' + fmtClock(g.session_seconds || 0))
     : (g.play_seconds ? ('玩了 ' + fmtPlay(g.play_seconds)) : '还没玩过');
-  const subTxt = g.sub || (g.steam && g.steam.developers) || '本地游戏';
+  const subTxt = g.sub || (g.steam && g.steam.developers) || (src && [src.language, src.version].filter(Boolean).join(' · ')) || '本地游戏';
   const tagTxt = (g.tags || []).length
     ? `<div class="tmeta">${(g.tags || []).slice(0, 3).map(t => `<span class="tagchip">${esc(t)}</span>`).join('')}${(g.tags || []).length > 3 ? `<span class="tagchip plain">+${(g.tags || []).length - 3}</span>` : ''}</div>`
     : '';
@@ -1510,6 +1604,13 @@ function closeModal(){
   state.sharePreview = null;
   state.shareImportCode = '';
   state.shareImporting = false;
+  state.sourceOpen = false;
+  state.sourceQuery = '';
+  state.sourceResults = null;
+  state.sourceSearching = false;
+  state.sourceError = '';
+  state.sourceChecking = false;
+  state.sourceApplyingIdx = -1;
   closeSaveHistory();
   MIGRATE.taskKey = '';
   if (SCAN.timer) { clearInterval(SCAN.timer); SCAN.timer = null; }
@@ -1566,9 +1667,11 @@ function steamSectionHTML(g){
   const busy = state.steamBusy;
   const isCustom = !!g.cover_custom;
   const ms = (state.settings && state.settings.metadata_sources) || {};
+  const s123 = (g.source && g.source.provider === '123zyk') ? g.source : null;
   const rawSrc = String(g.cover_source || (m && m.source) || '').toLowerCase();
+  const srcLabelMap = {steam: 'Steam', steamgriddb: 'SteamGridDB', igdb: 'IGDB', custom: '自定义封面', '123zyk': '123资源库'};
   const srcPill = rawSrc
-    ? `<span class="src-pill ${rawSrc === 'custom' ? 'custom' : (['steam','steamgriddb','igdb'].includes(rawSrc) ? rawSrc : '')}">${esc(rawSrc === 'custom' ? '自定义封面' : (rawSrc === 'steam' ? 'Steam' : rawSrc === 'steamgriddb' ? 'SteamGridDB' : rawSrc === 'igdb' ? 'IGDB' : rawSrc))}</span>`
+    ? `<span class="src-pill ${rawSrc === 'custom' ? 'custom' : (['steam','steamgriddb','igdb'].includes(rawSrc) ? rawSrc : (rawSrc === '123zyk' ? 'source123' : ''))}">${esc(srcLabelMap[rawSrc] || rawSrc)}</span>`
     : '';
   let meta;
   if (m) {
@@ -1581,8 +1684,13 @@ function steamSectionHTML(g){
       ${m.short_description ? `<p class="steam-desc">${esc(m.short_description)}</p>` : ''}
       ${parts.length ? `<div class="steam-line" style="${m.short_description ? 'margin-top:9px;' : ''}margin-bottom:0">${parts.join('')}</div>` : ''}
     </div>`;
+  } else if (s123 && s123.description) {
+    meta = `<div class="steam-box">
+      <div class="steam-line" style="margin-bottom:7px"><span class="src-pill source123">123资源库 简介</span></div>
+      <p class="steam-desc" style="display:block;-webkit-line-clamp:unset">${esc(s123.description)}</p>
+    </div>`;
   } else {
-    meta = `<div class="d-empty" style="margin-bottom:10px">这款游戏还没有简介和官方封面。可以点「换一张封面」自己选张图，或者用下面的搜索从 Steam / SteamGridDB / IGDB 找封面。</div>`;
+    meta = `<div class="d-empty" style="margin-bottom:10px">这款游戏还没有简介和官方封面。可以点「换一张封面」自己选张图，也可以到顶部「资源库」或用下面的搜索从 Steam / SteamGridDB / IGDB 找封面。</div>`;
   }
   const isFor = state.steamFor === g.id;
   const errors = (isFor && state.steamErrors && state.steamErrors.length)
@@ -1617,7 +1725,7 @@ function steamSectionHTML(g){
   const isAdvOpen = state.steamAdvOpen || isFor;
   let customNote = '';
   if (isCustom) {
-    const srcLabel = rawSrc === 'steamgriddb' ? 'SteamGridDB' : (rawSrc === 'igdb' ? 'IGDB' : '');
+    const srcLabel = rawSrc === 'steamgriddb' ? 'SteamGridDB' : (rawSrc === 'igdb' ? 'IGDB' : (rawSrc === '123zyk' ? '123资源库' : ''));
     customNote = `<div class="covers-note">现在用的是${srcLabel ? '从 ' + srcLabel + ' 选的封面' : '你自己换的封面'}。</div>`;
   }
   return `<div class="d-section">
@@ -1626,7 +1734,7 @@ function steamSectionHTML(g){
       <span class="grow"></span>
       ${isCustom
         ? `<button class="btn ghost small" data-action="cover-reset" data-gid="${esc(g.id)}" ${busy ? 'disabled' : ''}>恢复默认封面</button>`
-        : `<button class="btn ghost small" data-action="steam-sync" data-gid="${esc(g.id)}" ${busy ? 'disabled' : ''} title="优先从 Steam 获取；Steam 查不到时会按设置回退 SteamGridDB / IGDB">${busy ? '获取中…' : '重新获取封面'}</button>`}
+        : `<button class="btn ghost small" data-action="steam-sync" data-gid="${esc(g.id)}" ${busy ? 'disabled' : ''} title="优先从 Steam 获取；Steam 查不到时会按设置回退 SteamGridDB / IGDB，最后尝试 123 资源库">${busy ? '获取中…' : '重新获取封面'}</button>`}
       <button class="btn ghost small" data-action="cover-pick" data-gid="${esc(g.id)}">换一张封面</button>
       <button class="btn ghost small" data-action="metadata-settings-open" title="配置 SteamGridDB / IGDB，Steam 查不到时自动回退，也可以在这里手动选择候选">封面来源</button>
     </div>
@@ -1869,6 +1977,148 @@ async function addSavePath(gid, path){
   }
 }
 
+async function copyText(text, okMsg){
+  const t = String(text || '');
+  if (!t) { toast('没有可复制的内容', 'info'); return; }
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(t);
+    } else {
+      throw new Error('no clipboard');
+    }
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = t;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (_e) {}
+    ta.remove();
+  }
+  toast(okMsg || '已复制', 'ok', 2000);
+}
+
+/* ---------- 123 资源库联动 ---------- */
+function installGuideInnerHTML(){
+  return `<ol class="src-guide-list">
+    <li>先把资源页里的文件全部下载下来：小于 3G 通常只有一个 exe；如果是分卷，要把 <b>part01、part02…</b> 全部下载。</li>
+    <li>运行 <b>part01.exe</b> 安装。安装路径只用<b>英文和数字</b>，不要带中文或特殊符号。</li>
+    <li>装完后打开游戏目录里的“游戏启动说明”，按说明运行对应的 .exe；管家自动扫描时也会读取它，尽量帮你选对启动文件。</li>
+    <li>进游戏确认能正常玩后，回到管家点「自动扫描」或「＋ 添加游戏」收进游戏库，封面和简介会自动补上。</li>
+    <li>资源页更新时建议装到新文件夹，不要直接覆盖旧版；确认新版的存档能继承后再删旧版。</li>
+  </ol>
+  <div class="hint" style="margin-top:6px;line-height:1.65">如果文件被安全软件拦截，先到隔离区恢复并把游戏目录加入信任，不建议长期关闭系统安全防护。也可以看 <a href="${SOURCE_HELP_URL}" target="_blank" rel="noopener noreferrer">站点帮助中心</a>；运行库见 <a href="${SOURCE_RUNTIME_URL}" target="_blank" rel="noopener noreferrer">常用运行库整合包</a>（第三方页面，自行判断）。</div>`;
+}
+
+function sourceSectionHTML(g){
+  const s = g.source;
+  if (!s || s.provider !== '123zyk') return '';
+  const hasUpd = !!s.update_available;
+  const curVer = s.version || '';
+  const latestVer = s.latest_version || '';
+  const chips = [];
+  if (s.size) chips.push(s.size);
+  if (s.language) chips.push(s.language);
+  if (s.has_trainer) chips.push('资源页提到带修改器');
+  (s.version_notes || []).forEach(n => {
+    n = String(n || '').trim();
+    if (n && !n.includes('修改器') && n !== s.language && !chips.includes(n)) chips.push(n);
+  });
+  let updHtml = '';
+  if (hasUpd) {
+    const bits = [];
+    if (latestVer && curVer && latestVer !== curVer) bits.push(`版本 ${curVer} → ${latestVer}`);
+    else if (latestVer && !curVer) bits.push(`最新版本 ${latestVer}`);
+    else bits.push('资源页内容有改动');
+    if (s.latest_modified) bits.push('页面更新于 ' + fmtIsoShort(s.latest_modified));
+    updHtml = `<div class="src-update-bar">
+      <div><strong>资源页有更新</strong><span>${esc(bits.join(' · '))}</span></div>
+      <div class="src-actions">
+        <button class="btn primary small" data-action="source-apply" data-gid="${esc(g.id)}" data-post-id="${esc(s.post_id || '')}">重新获取资料</button>
+        <button class="btn ghost small" data-action="source-ack" data-gid="${esc(g.id)}">忽略这次</button>
+      </div>
+    </div>`;
+  } else {
+    updHtml = `<div class="src-ok-line">${s.checked_at ? '上次检查：' + esc(fmtUnix(s.checked_at)) + ' · 已是最新' : '还没有检查过更新'}</div>`;
+  }
+  const dls = (s.downloads || []).filter(d => d && d.url);
+  const dlText = dls.map(d => `${d.label || '网盘'}${d.code ? '（提取码 ' + d.code + '）' : ''}：${d.url}`).join('\n');
+  const dlHtml = dls.length
+    ? `<div class="src-downloads"><span class="hint">网盘入口：</span>${dls.map(d => `<a class="btn ghost small" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${esc(d.label || '网盘')}${d.code ? '（提取码 ' + esc(d.code) + '）' : ''}</a>`).join('')}<button class="btn ghost small" data-action="copy-text" data-copy="${esc(dlText)}">复制全部链接</button></div>`
+    : `<div class="hint">资源页暂时没有解析到网盘链接，点「打开资源页」查看。</div>`;
+  return `<div class="d-section source-section">
+    <div class="section-head">
+      <h3>资源来源 <span class="src-pill source123">123资源库</span></h3>
+      <span class="grow"></span>
+      <button class="btn ghost small" data-action="source-check" data-gid="${esc(g.id)}">检查更新</button>
+      <a class="btn ghost small" href="${esc(s.url || SOURCE_HOME_URL)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">打开资源页</a>
+    </div>
+    <div class="source-box ${hasUpd ? 'has-update' : ''}">
+      <div class="src-title-line"><strong>${esc(s.name_zh || s.title || '123资源库页面')}</strong><span class="hint">页面 #${esc(s.post_id || '')}</span></div>
+      <div class="src-meta-line">
+        ${curVer ? `<span>版本 <b>${esc(curVer)}</b></span>` : ''}
+        ${chips.map(x => `<span>${esc(x)}</span>`).join('')}
+        ${s.modified ? `<span>页面记录于 <b>${esc(fmtIsoShort(s.modified))}</b></span>` : ''}
+      </div>
+      ${updHtml}
+      ${dlHtml}
+    </div>
+    <details class="adv-details">
+      <summary>安装和启动提示</summary>
+      <div class="adv-body">${installGuideInnerHTML()}</div>
+    </details>
+  </div>`;
+}
+
+function troubleshootDetailsHTML(g){
+  const n = g.launch_note;
+  const s = g.source;
+  const hasSrc = s && s.provider === '123zyk';
+  const exeTip = (n && n.exe_name)
+    ? `（“${esc(n.file_name || '游戏启动说明')}”里写的是 <b>${esc(n.exe_name)}</b>）`
+    : '';
+  const lastTip = hasSrc
+    ? `还是不行：到 <a href="${esc(s.url || SOURCE_HOME_URL)}" target="_blank" rel="noopener noreferrer">资源页</a> 看看更新说明，或打开 <a href="${SOURCE_HELP_URL}" target="_blank" rel="noopener noreferrer">站点帮助中心</a>。`
+    : '还是不行：到游戏目录里看看说明文件，或者打开游戏所在文件夹确认启动文件是否选对。';
+  return `<details class="adv-details troubleshoot">
+    <summary>游戏打不开？常见排查</summary>
+    <div class="adv-body">
+      <ul class="src-guide-list">
+        <li>确认启动的是正确的主程序${exeTip}；如果选错了，可以打开游戏目录里的“游戏启动说明”对照一下。</li>
+        <li>游戏所在路径尽量不带中文或特殊符号，建议改成纯英文、数字路径。</li>
+        <li>提示缺少 dll / 0xc000007b：安装常用运行库，并确认关键文件没有被安全软件隔离。</li>
+        <li>提示需要 Steam：先彻底退出并重新登录 Steam，再启动游戏。</li>
+        <li>点了没反应：关掉微星小飞机（MSI Afterburner）、游戏加加等监控软件，或右键“以管理员身份运行”试试。</li>
+        <li>${lastTip}</li>
+      </ul>
+    </div>
+  </details>`;
+}
+
+function pathAndLaunchNoticesHTML(g){
+  const parts = [];
+  if (g.path_warning) {
+    parts.push(`<div class="hub-warn"><div><strong>路径提示</strong><span>${esc(g.path_warning)}</span></div></div>`);
+  }
+  const n = g.launch_note;
+  if (n) {
+    const fn = n.file_name || '游戏启动说明';
+    const curName = String(g.exe || '').split(/[\\/]/).pop() || '其他程序';
+    if (n.exe && !n.matches_exe) {
+      parts.push(`<div class="hub-warn">
+        <div><strong>“${esc(fn)}”里写的是 ${esc(n.exe_name)}</strong><span>现在启动的是 ${esc(curName)}。如果游戏打不开或没反应，可以换成说明里的启动程序。</span></div>
+        <button class="btn primary small" data-action="apply-launch-note" data-gid="${esc(g.id)}">改用说明里的启动程序</button>
+      </div>`);
+    } else if (n.exe && n.matches_exe) {
+      parts.push(`<div class="hub-ok">已按“${esc(fn)}”选择启动文件：${esc(n.exe_name)}</div>`);
+    } else if (!n.exe) {
+      parts.push(`<div class="hub-ok">找到了“${esc(fn)}”，但没识别出里面写的是哪个 .exe；换启动程序时可以先打开看看。</div>`);
+    }
+  }
+  return parts.join('');
+}
+
 function renderDetail(){
   const g = state.games.find(x => x.id === state.detailId);
   if (!g) { closeModal(); return; }
@@ -1883,7 +2133,7 @@ function renderDetail(){
   const hasHero = !!heroPath;
   const heroVar = hasHero ? coverVar(heroPath, heroTs) : '';
   const folder = g.root_dir || (g.exe ? String(g.exe).replace(/\\[^\\]+$/, '') : '');
-  const subLine = g.sub || (g.steam && g.steam.developers) || '本地游戏';
+  const subLine = g.sub || (g.steam && g.steam.developers) || (g.source && [g.source.language, g.source.version].filter(Boolean).join(' · ')) || '本地游戏';
   const playNow = g.running ? ('正在玩 ' + fmtClock(g.session_seconds || 0)) : (g.play_seconds ? fmtPlay(g.play_seconds) : '还没玩过');
   const playedAt = g.last_played ? esc(fmtTime(g.last_played)) : '还没打开过';
   const migrating = isGameMigrating(g.id);
@@ -1953,6 +2203,8 @@ function renderDetail(){
               : `<button class="btn ghost small" data-action="migrate-open" data-gid="${esc(g.id)}" ${g.running ? 'disabled title="请先退出游戏再迁移"' : ''}>迁移到其他盘</button>`)}
         </div>
 
+        ${pathAndLaunchNoticesHTML(g)}
+
         ${migHistoryHTML(g)}
 
         ${profilesSectionHTML(g, trs, migrating)}
@@ -1960,6 +2212,10 @@ function renderDetail(){
         ${saveSectionHTML(g)}
 
         ${steamSectionHTML(g)}
+
+        ${sourceSectionHTML(g)}
+
+        ${troubleshootDetailsHTML(g)}
 
         <div class="d-section">
           <div class="section-head">
@@ -2888,6 +3144,9 @@ function scanResultHTML(sc){
         <div class="scan-info">
           <input class="input scan-name" data-key="${key}" value="${esc(nm)}" placeholder="游戏名称">
           <span class="scan-path" title="${esc(g.exe)}">${esc(g.exe)}</span>
+          ${g.launch_note && g.launch_note.used ? `<span class="scan-note ok">已按“${esc(g.launch_note.file_name || '游戏启动说明')}”识别启动文件${g.launch_note.exe_name ? '：' + esc(g.launch_note.exe_name) : ''}</span>` : ''}
+          ${g.launch_note && !g.launch_note.used ? `<span class="scan-note">找到“${esc(g.launch_note.file_name || '游戏启动说明')}”，但没认出里面写的是哪个 exe，可以添加后手动确认启动文件</span>` : ''}
+          ${g.path_warning ? `<span class="scan-note warn">${esc(g.path_warning)}</span>` : ''}
         </div>
         <div class="scan-side">
           <span class="scan-size">${fmtSize(g.size_gb)}</span>
@@ -3019,7 +3278,7 @@ async function addScanSelected(){
     const bits = [];
     if (res.added) bits.push(`${res.added} 款游戏`);
     if (res.trainers_added) bits.push(`${res.trainers_added} 个修改器`);
-    const coverTxt = (res.added && res.enriched) ? `，${res.enriched} 款已配好 Steam 封面` : '';
+    const coverTxt = (res.added && res.enriched) ? `，${res.enriched} 款已补全封面或资料` : '';
     toast(`已添加 ${bits.join('、') || '0 项'}${coverTxt}`, 'ok', 4500);
   } catch (e) {
     const cur = state.scan;
@@ -3046,8 +3305,8 @@ async function startPick(kind, presetGameId){
 function openAddDialog(kind, path, presetGameId){
   state.detailId = null;
   state.scan = null;
-  state.addDraft = {kind, path};
   const base = path.split(/[\\/]/).pop().replace(/\.(exe|ct)$/i, '');
+  state.addDraft = {kind, path, source: null, srcQuery: base, srcResults: null, srcSearching: false, srcError: ''};
   let body;
   if (kind === 'game') {
     body = `
@@ -3055,7 +3314,15 @@ function openAddDialog(kind, path, presetGameId){
       <p class="dialog-sub">${esc(path)}</p>
       <div class="form-row"><label>游戏名称</label><input id="addName" class="input" value="${esc(base)}" placeholder="显示在卡片上的名字"></div>
       <div class="form-row"><label>分类 / 简介 <span class="hint">可选</span></label><input id="addSub" class="input" placeholder="例如：动作冒险"></div>
-      <p class="hint">添加后会自动尝试从 Steam 匹配中文名、官方封面和游戏资料。</p>`;
+      <div class="form-row">
+        <label>封面和简介资料 <span class="hint">可选：从 123 资源库查找，Steam 查不到时自动用这里</span></label>
+        <div class="d-steam-form">
+          <input id="addSrcQuery" class="input" value="${esc(base)}" placeholder="输入游戏名搜索 123 资源库" autocomplete="off">
+          <button class="btn ghost small" type="button" data-action="add-src-search" id="btnAddSrcSearch">查找资料</button>
+        </div>
+        <div id="addSrcResults"></div>
+      </div>
+      <p class="hint">添加后优先匹配 Steam 中文名、官方封面和资料；Steam 找不到时会自动用 123 资源库的资料和封面。</p>`;
   } else {
     const gid = presetGameId || '';
     const opts = ['<option value="">未关联游戏</option>'].concat(
@@ -3083,6 +3350,81 @@ function openAddDialog(kind, path, presetGameId){
   setTimeout(() => { const inp = $('#addName'); if (inp) { inp.focus(); inp.select(); } }, 60);
 }
 
+function renderAddSrcResults(){
+  const box = $('#addSrcResults');
+  const d = state.addDraft;
+  if (!box || !d || d.kind !== 'game') return;
+  let html = '';
+  if (d.source) {
+    const s = d.source;
+    const bits = [s.version, s.size, s.language, s.has_trainer ? '带修改器' : ''].filter(Boolean).join(' · ');
+    html = `<div class="src-picked">
+      <div><strong>已选：${esc(s.name_zh || s.title || '123资源库页面')}</strong><span>${esc(bits || '123 资源库资料')}</span></div>
+      <button class="btn ghost small" type="button" data-action="add-src-clear">取消选用</button>
+    </div>`;
+  } else if (d.srcSearching) {
+    html = `<div class="hint add-src-hint"><span class="spinner" style="width:12px;height:12px;display:inline-block;vertical-align:-2px;border-width:2px"></span> 正在搜索 123 资源库…</div>`;
+  } else if (d.srcError) {
+    html = `<div class="hint add-src-hint" style="color:#f5d05a">搜索失败：${esc(d.srcError)}</div>`;
+  } else if (Array.isArray(d.srcResults)) {
+    if (!d.srcResults.length) {
+      html = `<div class="hint add-src-hint">没有搜到结果，可以换个关键词（中文全名或英文名）再试；也可以先直接添加。</div>`;
+    } else {
+      html = `<div class="add-src-list">` + d.srcResults.map((r, i) => {
+        const bits = [r.name_en, r.version, r.size, r.language, r.has_trainer ? '带修改器' : ''].filter(Boolean).join(' · ');
+        return `<div class="add-src-row">
+          <div class="add-src-main"><strong>${esc(r.name_zh || r.title || '')}</strong><span>${esc(bits || '123 资源库资料')}</span></div>
+          <button class="btn ghost small" type="button" data-action="add-src-pick" data-idx="${i}">选用</button>
+        </div>`;
+      }).join('') + `</div>`;
+    }
+  }
+  box.innerHTML = html;
+}
+
+async function searchAddSource(){
+  const d = state.addDraft;
+  if (!d || d.kind !== 'game' || d.srcSearching) return;
+  const inp = $('#addSrcQuery');
+  const q = String((inp ? inp.value : d.srcQuery) || '').trim();
+  d.srcQuery = q;
+  if (!q) { toast('先输入游戏名再搜索', 'info'); return; }
+  d.srcSearching = true;
+  d.srcError = '';
+  d.source = null;
+  d.srcResults = null;
+  const btn = $('#btnAddSrcSearch');
+  if (btn) { btn.disabled = true; btn.textContent = '搜索中…'; }
+  renderAddSrcResults();
+  try {
+    const res = await api('/api/source_search', {query: q});
+    d.srcResults = res.results || [];
+  } catch (e) {
+    d.srcError = e.message || '搜索失败';
+    d.srcResults = [];
+  } finally {
+    d.srcSearching = false;
+    if (btn) { btn.disabled = false; btn.textContent = '查找资料'; }
+    renderAddSrcResults();
+  }
+}
+
+function pickAddSource(idx){
+  const d = state.addDraft;
+  if (!d || !Array.isArray(d.srcResults)) return;
+  const r = d.srcResults[idx];
+  if (!r) return;
+  d.source = r;
+  d.srcResults = null;
+  d.srcError = '';
+  const sub = $('#addSub');
+  if (sub && !sub.value.trim()) {
+    sub.value = [r.language, r.version].filter(Boolean).join(' · ').slice(0, 80);
+  }
+  renderAddSrcResults();
+  toast('已选好 123 资源库资料，添加后会用来补全封面和简介', 'ok', 2400);
+}
+
 async function saveAddDialog(){
   const d = state.addDraft;
   if (!d) return;
@@ -3090,15 +3432,17 @@ async function saveAddDialog(){
   try {
     if (d.kind === 'game') {
       const sub = ($('#addSub') && $('#addSub').value || '').trim();
-      const r = await api('/api/add_game', {path: d.path, name, sub});
+      const source_post_id = (d.source && d.source.post_id) ? d.source.post_id : null;
+      const r = await api('/api/add_game', {path: d.path, name, sub, source_post_id});
       let extra = '';
       if (r.id) {
         try {
-          await api('/api/steam_sync', {game_id: r.id});
-          extra = '，已匹配 Steam 封面';
-        } catch (ee) { /* 找不到 Steam 条目就算了，保留渐变封面 */ }
+          const r2 = await api('/api/steam_sync', {game_id: r.id});
+          extra = '，' + (r2.message || (r2.steam ? '已匹配 Steam 封面' : '已补全封面和资料'));
+        } catch (ee) { /* 找不到封面就算了，保留渐变封面 */ }
       }
-      toast(`已添加 ${name || '游戏'}${extra}`, 'ok', 3600);
+      if (r.source_warning) toast(r.source_warning, 'info', 4200);
+      toast(`已添加 ${name || '游戏'}${extra}`, 'ok', 4200);
     } else {
       const gid = $('#addGameId') ? ($('#addGameId').value || null) : null;
       const version = ($('#addVersion') && $('#addVersion').value || '').trim();
@@ -3111,6 +3455,246 @@ async function saveAddDialog(){
     loadState();
   } catch (e) {
     toast('添加失败：' + e.message, 'error');
+  }
+}
+
+/* ---------- 123 资源库弹窗 ---------- */
+function matchGameForSource(r){
+  const names = [r.name_zh, r.name_en, r.title].map(normalizeForMatch).filter(Boolean);
+  if (!names.length) return null;
+  for (const g of state.games) {
+    const gn = normalizeForMatch(g.name);
+    if (gn && names.includes(gn)) return g;
+  }
+  return null;
+}
+
+function sourceResultHTML(r, idx){
+  const best = matchGameForSource(r);
+  const opts = ['<option value="">选择要补全的游戏…</option>'].concat(
+    state.games.map(g => `<option value="${esc(g.id)}" ${best && best.id === g.id ? 'selected' : ''}>${esc(g.name)}</option>`)
+  ).join('');
+  const tags = [];
+  if (r.is_mobile) tags.push('手机版');
+  if (r.version) tags.push(r.version);
+  if (r.size) tags.push(r.size);
+  if (r.language) tags.push(r.language);
+  if (r.has_trainer) tags.push('带修改器');
+  if (r.modified) tags.push('页面更新 ' + fmtIsoShort(r.modified));
+  const dls = (r.downloads || []).filter(d => d && d.url);
+  const dlBtns = dls.slice(0, 4).map(d => `<a class="btn ghost small" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${esc(d.label || '网盘')}${d.code ? ' ' + esc(d.code) : ''}</a>`).join('');
+  const desc = String(r.description || '');
+  const descTxt = desc.length > 150 ? desc.slice(0, 150) + '…' : desc;
+  const applying = state.sourceApplyingIdx === idx;
+  return `<div class="src-res" data-idx="${idx}">
+    ${(r.images && r.images[0]) ? `<img class="src-res-thumb" src="${esc(r.images[0])}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : ''}
+    <div class="src-res-main">
+      <strong>${esc(r.name_zh || r.title || '123资源库页面')}${r.name_en ? `<em>${esc(r.name_en)}</em>` : ''}</strong>
+      <div class="src-res-tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+      ${descTxt ? `<p>${esc(descTxt)}</p>` : ''}
+      <div class="src-res-actions">
+        <a class="btn ghost small" href="${esc(r.url || SOURCE_HOME_URL)}" target="_blank" rel="noopener noreferrer">打开资源页</a>
+        ${dlBtns}
+        ${dls.length ? `<button class="btn ghost small" type="button" data-action="source-copy-links" data-idx="${idx}">复制网盘</button>` : ''}
+      </div>
+      <div class="src-res-apply">
+        <select class="select small" data-src-target="${idx}" ${state.games.length ? '' : 'disabled'}>${state.games.length ? opts : '<option value="">游戏库里还没有游戏</option>'}</select>
+        <button class="btn primary small" type="button" data-action="source-apply-result" data-idx="${idx}" ${(!state.games.length || applying) ? 'disabled' : ''}>${applying ? '正在应用…' : '用这个补全资料'}</button>
+      </div>
+      <div class="hint">${best
+        ? `已匹配到游戏库里的「${esc(best.name)}」，点右边按钮就能补全封面和简介。`
+        : (state.games.length
+          ? '游戏库还没有同名条目，可以在下拉框里选一款要补全的游戏；还没安装的话，装好后点「＋ 添加游戏」时再选资料。'
+          : '游戏库里还没有游戏；安装好后点「＋ 添加游戏」，在添加窗口里搜索并选用资料。')}</div>
+    </div>
+  </div>`;
+}
+
+function renderSourceDialog(){
+  if (!state.sourceOpen) return;
+  const linked = state.games.filter(g => g.source && g.source.provider === '123zyk').length;
+  const updN = state.games.filter(g => g.source && g.source.update_available).length;
+  let resultsHtml = '';
+  if (state.sourceSearching) {
+    resultsHtml = `<div class="loading-row" style="padding:22px 4px"><div class="spinner"></div><span>正在搜索 123 资源库…</span></div>`;
+  } else if (state.sourceError) {
+    resultsHtml = `<div class="d-empty" style="margin-top:12px">搜索失败：${esc(state.sourceError)}</div>`;
+  } else if (Array.isArray(state.sourceResults)) {
+    if (!state.sourceResults.length) {
+      resultsHtml = `<div class="d-empty" style="margin-top:12px">没有搜到结果，换个关键词再试试（中文全名或英文名都可以）。</div>`;
+    } else {
+      resultsHtml = `<div class="src-results">${state.sourceResults.map((r, i) => sourceResultHTML(r, i)).join('')}</div>`;
+    }
+  } else {
+    const quick = state.games.slice(0, 8).map(g => `<button type="button" class="tagchip" data-action="source-quick" data-q="${esc(g.name)}">${esc(g.name)}</button>`).join('');
+    resultsHtml = `<div class="d-empty" style="margin-top:12px">输入游戏名开始搜索，能找到封面、简介、版本、网盘入口和安装说明。</div>
+      ${quick ? `<div class="src-quick"><span class="hint">试试：</span>${quick}</div>` : ''}`;
+  }
+  const html = `<div class="modal-overlay" data-backdrop="1">
+    <div class="dialog wide" role="dialog" aria-modal="true" style="max-height:88vh;overflow-y:auto">
+      <div class="dialog-head">
+        <div>
+          <h2>123 资源库</h2>
+          <p class="dialog-sub" style="margin:4px 0 0">搜索游戏资料、网盘入口和安装说明；已关联的游戏可以检查资源页更新。这里只打开网页或复制链接，<b>不会自动下载或安装</b>。</p>
+        </div>
+        <button class="dialog-close" data-action="close-modal">${ICON.close || '×'}</button>
+      </div>
+      <div class="src-search-row">
+        <input id="sourceQuery" class="input" placeholder="输入游戏名，比如：空洞骑士：丝之歌 / Hollow Knight" value="${esc(state.sourceQuery)}" autocomplete="off">
+        <button class="btn primary" data-action="source-search" ${state.sourceSearching ? 'disabled' : ''}>${state.sourceSearching ? '搜索中…' : '搜索'}</button>
+      </div>
+      <div class="src-tools-row">
+        <span class="hint">游戏库已关联 ${linked} 款 · 有更新 ${updN} 款</span>
+        <span class="grow"></span>
+        <a class="btn ghost small" href="${SOURCE_HOME_URL}" target="_blank" rel="noopener noreferrer">打开资源站</a>
+        <a class="btn ghost small" href="${SOURCE_HELP_URL}" target="_blank" rel="noopener noreferrer">帮助中心</a>
+        <button class="btn ghost small" data-action="source-check-all" ${(!linked || state.sourceChecking) ? 'disabled' : ''} title="${linked ? '逐款检查已关联游戏的资源页有没有更新' : '先给游戏关联资源页才能检查更新'}">${state.sourceChecking ? '检查中…' : '检查已入库游戏更新'}</button>
+      </div>
+      <details class="adv-details" ${state.sourceResults ? '' : 'open'}>
+        <summary>安装步骤（第一次用必看）</summary>
+        <div class="adv-body">${installGuideInnerHTML()}</div>
+      </details>
+      ${resultsHtml}
+      <div class="dialog-actions">
+        <button class="btn ghost" data-action="close-modal">关闭</button>
+      </div>
+    </div>
+  </div>`;
+  $('#modalRoot').innerHTML = html;
+  document.body.style.overflow = 'hidden';
+}
+
+async function openSourceDialog(query){
+  closeModal();
+  state.sourceOpen = true;
+  state.sourceQuery = query || '';
+  state.sourceResults = null;
+  state.sourceSearching = false;
+  state.sourceError = '';
+  state.sourceChecking = false;
+  state.sourceApplyingIdx = -1;
+  renderSourceDialog();
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => { const i = $('#sourceQuery'); if (i) i.focus(); }, 60);
+  if (query && String(query).trim()) await searchSource();
+}
+
+async function searchSource(){
+  const inp = $('#sourceQuery');
+  const q = String((inp ? inp.value : state.sourceQuery) || '').trim();
+  state.sourceQuery = q;
+  if (!q) { toast('先输入游戏名再搜索', 'info'); return; }
+  if (state.sourceSearching) return;
+  state.sourceSearching = true;
+  state.sourceError = '';
+  state.sourceResults = null;
+  renderSourceDialog();
+  try {
+    const res = await api('/api/source_search', {query: q});
+    state.sourceResults = res.results || [];
+  } catch (e) {
+    state.sourceError = e.message || '搜索失败';
+    state.sourceResults = [];
+  } finally {
+    state.sourceSearching = false;
+    if (state.sourceOpen) {
+      renderSourceDialog();
+      const i = $('#sourceQuery');
+      if (i) i.value = state.sourceQuery;
+    }
+  }
+}
+
+async function checkAllSourceUpdates(){
+  if (state.sourceChecking) return;
+  state.sourceChecking = true;
+  if (state.sourceOpen) renderSourceDialog();
+  try {
+    const res = await api('/api/source_check', {});
+    await loadState();
+    toast(res.message || '检查完成', 'ok', 4200);
+  } catch (e) {
+    toast('检查更新失败：' + e.message, 'error', 3600);
+  } finally {
+    state.sourceChecking = false;
+    if (state.sourceOpen) renderSourceDialog();
+  }
+}
+
+async function applySourceFromModal(idx){
+  const r = (state.sourceResults || [])[idx];
+  if (!r) return;
+  const sel = document.querySelector(`[data-src-target="${idx}"]`);
+  const gid = sel ? sel.value : '';
+  if (!gid) { toast('先在下拉框里选一款要补全的游戏', 'info'); return; }
+  if (state.sourceApplyingIdx >= 0) return;
+  state.sourceApplyingIdx = idx;
+  if (state.sourceOpen) renderSourceDialog();
+  try {
+    const res = await api('/api/source_apply', {game_id: gid, post_id: r.post_id});
+    await loadState();
+    toast(res.message || '已补全资料', 'ok', 3800);
+  } catch (e) {
+    toast('应用失败：' + e.message, 'error', 3600);
+  } finally {
+    state.sourceApplyingIdx = -1;
+    if (state.sourceOpen) renderSourceDialog();
+  }
+}
+
+async function copySourceLinks(idx){
+  const r = (state.sourceResults || [])[idx];
+  if (!r) return;
+  const dls = (r.downloads || []).filter(d => d && d.url);
+  if (!dls.length) { toast('这个资源页没有解析到网盘链接，点“打开资源页”查看', 'info'); return; }
+  const text = dls.map(d => `${d.label || '网盘'}${d.code ? '（提取码 ' + d.code + '）' : ''}：${d.url}`).join('\n');
+  await copyText(text, '已复制网盘链接');
+}
+
+async function checkGameSource(gid){
+  try {
+    const res = await api('/api/source_check', {game_id: gid});
+    await loadState();
+    if (state.detailId === gid) renderDetail();
+    toast(res.message || '检查完成', 'ok', 3800);
+  } catch (e) {
+    toast('检查更新失败：' + e.message, 'error', 3600);
+  }
+}
+
+async function applySourceToGame(gid, postId){
+  if (!gid) return;
+  try {
+    const res = await api('/api/source_apply', {game_id: gid, post_id: postId});
+    await loadState();
+    if (state.detailId === gid) renderDetail();
+    toast(res.message || '已补全资料', 'ok', 3600);
+  } catch (e) {
+    toast('应用失败：' + e.message, 'error', 3600);
+  }
+}
+
+async function ackSourceUpdate(gid){
+  if (!gid) return;
+  try {
+    const res = await api('/api/source_ack', {game_id: gid});
+    await loadState();
+    if (state.detailId === gid) renderDetail();
+    toast(res.message || '已忽略这次更新', 'ok', 3000);
+  } catch (e) {
+    toast('操作失败：' + e.message, 'error', 3200);
+  }
+}
+
+async function applyLaunchNote(gid){
+  if (!gid) return;
+  try {
+    const res = await api('/api/apply_launch_note', {game_id: gid});
+    await loadState();
+    if (state.detailId === gid) renderDetail();
+    toast(res.message || '已改用说明里的启动程序', 'ok', 3600);
+  } catch (e) {
+    toast('修改失败：' + e.message, 'error', 3600);
   }
 }
 
@@ -4799,6 +5383,31 @@ document.addEventListener('click', async (e) => {
     }
     case 'add-game': startPick('game'); break;
     case 'add-trainer': startPick('trainer', gid || state.detailId || null); break;
+    case 'source-open-modal': await openSourceDialog(); break;
+    case 'source-search': await searchSource(); break;
+    case 'source-quick': {
+      const q = el.dataset.q || '';
+      state.sourceQuery = q;
+      const si = $('#sourceQuery');
+      if (si) si.value = q;
+      await searchSource();
+      break;
+    }
+    case 'source-copy-links': await copySourceLinks(Number(el.dataset.idx)); break;
+    case 'source-apply-result': await applySourceFromModal(Number(el.dataset.idx)); break;
+    case 'source-check-all': await checkAllSourceUpdates(); break;
+    case 'source-check': if (gid) await checkGameSource(gid); break;
+    case 'source-apply': if (gid) await applySourceToGame(gid, el.dataset.postId || ''); break;
+    case 'source-ack': if (gid) await ackSourceUpdate(gid); break;
+    case 'apply-launch-note': if (gid) await applyLaunchNote(gid); break;
+    case 'copy-text': await copyText(el.dataset.copy || '', '已复制'); break;
+    case 'add-src-search': await searchAddSource(); break;
+    case 'add-src-pick': pickAddSource(Number(el.dataset.idx)); break;
+    case 'add-src-clear': {
+      if (state.addDraft) state.addDraft.source = null;
+      renderAddSrcResults();
+      break;
+    }
     case 'trainer-remove': {
       if (!tid) break;
       const t = state.trainers.find(x => x.id === tid);
@@ -5420,6 +6029,14 @@ document.addEventListener('input', (e) => {
     if (prev) prev.remove();
     return;
   }
+  if (e.target.id === 'sourceQuery') {
+    state.sourceQuery = e.target.value;
+    return;
+  }
+  if (e.target.id === 'addSrcQuery' && state.addDraft) {
+    state.addDraft.srcQuery = e.target.value;
+    return;
+  }
   if (e.target.id === 'searchInput') {
     state.query = e.target.value;
     if (state.tab === 'games') renderGrid(); else renderTrainers();
@@ -5457,7 +6074,17 @@ document.addEventListener('keydown', (e) => {
     if (state.saveHistoryFor) { closeSaveHistory(); return; }
     if (state.metaSettingsOpen) { closeMetaSettingsDialog(); return; }
     if (state.removeTarget) { closeRemoveDialog(); return; }
-    if (state.detailId || state.addDraft || state.scan || state.migrate || state.healthOpen || state.cacheOpen || state.shortcutsOpen || state.syncOpen) closeModal();
+    if (state.detailId || state.addDraft || state.scan || state.migrate || state.healthOpen || state.cacheOpen || state.shortcutsOpen || state.syncOpen || state.sourceOpen) closeModal();
+    return;
+  }
+  if (e.key === 'Enter' && e.target && e.target.id === 'sourceQuery' && state.sourceOpen) {
+    e.preventDefault();
+    searchSource();
+    return;
+  }
+  if (e.key === 'Enter' && e.target && e.target.id === 'addSrcQuery' && state.addDraft) {
+    e.preventDefault();
+    searchAddSource();
     return;
   }
   if (e.key === 'Enter' && e.target && e.target.id === 'steamQuery' && state.detailId) {
@@ -5465,7 +6092,7 @@ document.addEventListener('keydown', (e) => {
     searchSteam(state.detailId);
     return;
   }
-  if (e.key === '/' && document.activeElement && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA' && !state.detailId && !state.addDraft && !state.scan && !state.migrate && !state.saveHistoryFor) {
+  if (e.key === '/' && document.activeElement && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA' && !state.detailId && !state.addDraft && !state.scan && !state.migrate && !state.saveHistoryFor && !state.sourceOpen) {
     e.preventDefault();
     $('#searchInput').focus();
   }
@@ -5532,7 +6159,7 @@ bindTrainerDrop();
 
 loadState();
 setInterval(() => {
-  if (document.visibilityState === 'visible' && !state.detailId && !state.addDraft && !state.scan && !state.picking && !state.migrate && !state.shortcutsOpen && !state.syncOpen) loadState();
+  if (document.visibilityState === 'visible' && !state.detailId && !state.addDraft && !state.scan && !state.picking && !state.migrate && !state.shortcutsOpen && !state.syncOpen && !state.sourceOpen) loadState();
 }, 5000);
 </script>
 </body>
