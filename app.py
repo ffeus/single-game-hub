@@ -1186,7 +1186,7 @@ def auto_external_fallback(game):
 
 
 # ----------------------------------------------------------------------------
-# 123 资源库联动（WordPress 公开接口：搜索、资料、封面、更新检查）
+# ffeus 资源库联动（WordPress 公开接口：搜索、资料、封面、更新检查）
 # ----------------------------------------------------------------------------
 SOURCE_123ZYK_BASE = "https://www.123zyk.com"
 SOURCE_123ZYK_API = SOURCE_123ZYK_BASE + "/wp-json/wp/v2/posts"
@@ -1635,10 +1635,10 @@ def auto_123zyk_fallback(game):
         log("auto_123zyk_fallback apply error: " + traceback.format_exc().splitlines()[-1])
         return False, ""
     if res.get("cover_ok"):
-        return True, "Steam 没找到，已从 123资源库 补全封面和资料"
+        return True, "Steam 没找到，已从 ffeus 资源库补全封面和资料"
     if res.get("custom_kept"):
-        return True, "已关联 123资源库 资料（保留你的自定义封面）"
-    return True, "已从 123资源库 补全游戏资料"
+        return True, "已关联 ffeus 资源库资料（保留你的自定义封面）"
+    return True, "已从 ffeus 资源库补全游戏资料"
 
 
 def check_123zyk_updates(game_id=None):
@@ -1647,10 +1647,10 @@ def check_123zyk_updates(game_id=None):
     if game_id:
         games = [g for g in games if g.get("id") == game_id]
         if not games:
-            return {"checked": 0, "updated": [], "errors": ["这款游戏还没有关联 123 资源库页面"], "update_available": False}
+            return {"checked": 0, "updated": [], "errors": ["这款游戏还没有关联 ffeus 资源库页面"], "update_available": False}
     games = games[:60]
     if not games:
-        return {"checked": 0, "updated": [], "errors": [], "message": "还没有游戏关联 123 资源库页面"}
+        return {"checked": 0, "updated": [], "errors": [], "message": "还没有游戏关联 ffeus 资源库页面"}
 
     def work(g):
         try:
@@ -7069,7 +7069,7 @@ def build_state():
         backups = list_save_backups(g.get("id") or "", limit=30)
         g["save_backups"] = backups
         g["save_last_backup"] = backups[0] if backups else None
-        # 123 资源库来源与“游戏启动说明”
+        # ffeus 资源库来源与“游戏启动说明”
         src = g.get("source") if isinstance(g.get("source"), dict) else None
         if src:
             if src.get("provider") == "123zyk":
@@ -7926,7 +7926,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not str(body.get("name") or "").strip() and parsed.get("name_zh"):
                     name = parsed["name_zh"]
             except Exception as ex:
-                source_warning = "已添加游戏，但读取 123 资源库资料失败：" + str(ex)[:80]
+                source_warning = "已添加游戏，但读取 ffeus 资源库资料失败：" + str(ex)[:80]
                 log("add_game source error: " + traceback.format_exc().splitlines()[-1])
         gid = "g_" + secrets.token_hex(4)
         color = PALETTE[len(data["games"]) % len(PALETTE)]
@@ -8730,7 +8730,7 @@ class Handler(BaseHTTPRequestHandler):
             save_data(fresh)
         self._ok(added=len(added_ids), trainers_added=added_trainers, enriched=enriched, skipped=skipped)
 
-    # ---------- 123 资源库联动 ----------
+    # ---------- ffeus 资源库联动 ----------
     def _api_source_search(self, body):
         query = str(body.get("query") or "").strip()
         if not query:
@@ -8739,14 +8739,14 @@ class Handler(BaseHTTPRequestHandler):
             results = _123zyk_search(query, limit=8)
         except Exception as ex:
             log("source_search error: " + traceback.format_exc())
-            return self._err("连接 123 资源库失败，请检查网络后重试：" + str(ex)[:80])
+            return self._err("连接 ffeus 资源库失败，请检查网络后重试：" + str(ex)[:80])
         self._ok(results=results)
 
     def _api_source_apply(self, body):
         gid = body.get("game_id")
         post_id = _123zyk_post_id(body.get("post_id") or body.get("url") or "")
         if not post_id:
-            return self._err("缺少 123 资源库页面编号")
+            return self._err("缺少 ffeus 资源库页面编号")
         data = load_data()
         game = next((g for g in data.get("games", []) if g.get("id") == gid), None)
         if not game:
@@ -8755,16 +8755,16 @@ class Handler(BaseHTTPRequestHandler):
             parsed = _123zyk_fetch_post(post_id)
         except Exception as ex:
             log("source_apply error: " + traceback.format_exc())
-            return self._err("读取 123 资源库页面失败：" + str(ex)[:80])
+            return self._err("读取 ffeus 资源库页面失败：" + str(ex)[:80])
         res = apply_123zyk_to_game(game, parsed, force_cover=bool(body.get("force_cover")))
         save_data(data)
         name = game.get("name") or "游戏"
         if res.get("cover_ok"):
-            msg = f"已用 123资源库 资料补全「{name}」的封面和简介"
+            msg = f"已用 ffeus 资源库资料补全「{name}」的封面和简介"
         elif res.get("custom_kept"):
-            msg = f"已用 123资源库 补全「{name}」的资料（保留了你的自定义封面）"
+            msg = f"已用 ffeus 资源库补全「{name}」的资料（保留了你的自定义封面）"
         else:
-            msg = f"已用 123资源库 补全「{name}」的资料"
+            msg = f"已用 ffeus 资源库补全「{name}」的资料"
         self._ok(game_id=gid, source=game.get("source"), cover=game.get("cover"),
                   cover_ok=bool(res.get("cover_ok")), custom_kept=bool(res.get("custom_kept")), message=msg)
 
@@ -8803,7 +8803,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._err("游戏不存在")
         src = game.get("source")
         if not isinstance(src, dict) or src.get("provider") != "123zyk":
-            return self._err("这款游戏还没有关联 123 资源库页面")
+            return self._err("这款游戏还没有关联 ffeus 资源库页面")
         src["ack_modified_ts"] = float(src.get("latest_modified_ts") or src.get("modified_ts") or 0)
         src["ack_version"] = str(src.get("latest_version") or src.get("version") or "")
         src["update_available"] = False

@@ -803,7 +803,7 @@ svg{display:block; flex:none}
   .bp-footer{padding:6px 20px 10px} .bp-hints{padding:6px 20px 12px}
   .bp-nav{display:none}
 }
-/* ---------- 123 资源库联动 ---------- */
+/* ---------- ffeus 资源库联动 ---------- */
 .src-pill.source123{color:#ffd166; border-color:rgba(255,196,61,.32); background:rgba(255,196,61,.1)}
 .badge.src-upd{background:rgba(250,204,21,.18); color:#f5d05a; border:1px solid rgba(250,204,21,.4)}
 .source-box{background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:14px; padding:12px 14px; display:flex; flex-direction:column; gap:9px}
@@ -923,7 +923,7 @@ svg{display:block; flex:none}
         <button class="btn ghost" data-action="cache-manage" title="查看封面、图标和缓存占用，并清理没用到的缓存文件">封面缓存</button>
         <button class="btn ghost" data-action="sync-covers" id="btnSyncCovers" title="从 Steam 补全缺失的封面和游戏介绍">补全封面</button>
         <button class="btn ghost" data-action="clean-missing" id="btnCleanMissing" style="display:none" title="从列表移除文件已经不存在的游戏条目，不会删除硬盘文件">清理失效</button>
-        <button class="btn ghost" id="btnSource" data-action="source-open-modal" title="搜索 123 资源库、查看安装步骤，检查已入库游戏的资源页更新">资源库</button>
+        <button class="btn ghost" id="btnSource" data-action="source-open-modal" title="搜索 ffeus 资源库、查看安装步骤，检查已入库游戏的资源页更新">资源库</button>
         <button class="btn ghost" id="btnAddGame" data-action="add-game">＋ 添加游戏</button>
         <button class="btn primary" data-action="scan-open" id="btnScan" title="扫描各盘和 Steam 库，自动发现没入库的游戏">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2M11 8v6M8 11h6"/></svg>
@@ -1064,7 +1064,7 @@ const state = {
   shareImportCode: '',
   shareImporting: false,
   bigPicture: { open: false, index: 0, padConnected: false, padName: '' },
-  // 123 资源库联动
+  // ffeus 资源库联动
   sourceOpen: false,
   sourceQuery: '',
   sourceResults: null,
@@ -1233,7 +1233,7 @@ function renderHero(){
   if (srcBtn) {
     const updN = state.games.filter(g => g.source && g.source.update_available).length;
     srcBtn.textContent = updN > 0 ? `资源库 (${updN})` : '资源库';
-    srcBtn.title = updN > 0 ? `123 资源库：有 ${updN} 款游戏的资源页更新了` : '搜索 123 资源库、查看安装步骤，检查已入库游戏的资源页更新';
+    srcBtn.title = updN > 0 ? `ffeus 资源库：有 ${updN} 款游戏的资源页更新了` : '搜索 ffeus 资源库、查看安装步骤，检查已入库游戏的资源页更新';
   }
 }
 
@@ -1669,7 +1669,7 @@ function steamSectionHTML(g){
   const ms = (state.settings && state.settings.metadata_sources) || {};
   const s123 = (g.source && g.source.provider === '123zyk') ? g.source : null;
   const rawSrc = String(g.cover_source || (m && m.source) || '').toLowerCase();
-  const srcLabelMap = {steam: 'Steam', steamgriddb: 'SteamGridDB', igdb: 'IGDB', custom: '自定义封面', '123zyk': '123资源库'};
+  const srcLabelMap = {steam: 'Steam', steamgriddb: 'SteamGridDB', igdb: 'IGDB', custom: '自定义封面', '123zyk': 'ffeus 资源库'};
   const srcPill = rawSrc
     ? `<span class="src-pill ${rawSrc === 'custom' ? 'custom' : (['steam','steamgriddb','igdb'].includes(rawSrc) ? rawSrc : (rawSrc === '123zyk' ? 'source123' : ''))}">${esc(srcLabelMap[rawSrc] || rawSrc)}</span>`
     : '';
@@ -1686,7 +1686,7 @@ function steamSectionHTML(g){
     </div>`;
   } else if (s123 && s123.description) {
     meta = `<div class="steam-box">
-      <div class="steam-line" style="margin-bottom:7px"><span class="src-pill source123">123资源库 简介</span></div>
+      <div class="steam-line" style="margin-bottom:7px"><span class="src-pill source123">ffeus 资源库 · 简介</span></div>
       <p class="steam-desc" style="display:block;-webkit-line-clamp:unset">${esc(s123.description)}</p>
     </div>`;
   } else {
@@ -1725,7 +1725,7 @@ function steamSectionHTML(g){
   const isAdvOpen = state.steamAdvOpen || isFor;
   let customNote = '';
   if (isCustom) {
-    const srcLabel = rawSrc === 'steamgriddb' ? 'SteamGridDB' : (rawSrc === 'igdb' ? 'IGDB' : (rawSrc === '123zyk' ? '123资源库' : ''));
+    const srcLabel = rawSrc === 'steamgriddb' ? 'SteamGridDB' : (rawSrc === 'igdb' ? 'IGDB' : (rawSrc === '123zyk' ? 'ffeus 资源库' : ''));
     customNote = `<div class="covers-note">现在用的是${srcLabel ? '从 ' + srcLabel + ' 选的封面' : '你自己换的封面'}。</div>`;
   }
   return `<div class="d-section">
@@ -1734,7 +1734,7 @@ function steamSectionHTML(g){
       <span class="grow"></span>
       ${isCustom
         ? `<button class="btn ghost small" data-action="cover-reset" data-gid="${esc(g.id)}" ${busy ? 'disabled' : ''}>恢复默认封面</button>`
-        : `<button class="btn ghost small" data-action="steam-sync" data-gid="${esc(g.id)}" ${busy ? 'disabled' : ''} title="优先从 Steam 获取；Steam 查不到时会按设置回退 SteamGridDB / IGDB，最后尝试 123 资源库">${busy ? '获取中…' : '重新获取封面'}</button>`}
+        : `<button class="btn ghost small" data-action="steam-sync" data-gid="${esc(g.id)}" ${busy ? 'disabled' : ''} title="优先从 Steam 获取；Steam 查不到时会按设置回退 SteamGridDB / IGDB，最后尝试 ffeus 资源库">${busy ? '获取中…' : '重新获取封面'}</button>`}
       <button class="btn ghost small" data-action="cover-pick" data-gid="${esc(g.id)}">换一张封面</button>
       <button class="btn ghost small" data-action="metadata-settings-open" title="配置 SteamGridDB / IGDB，Steam 查不到时自动回退，也可以在这里手动选择候选">封面来源</button>
     </div>
@@ -1999,7 +1999,7 @@ async function copyText(text, okMsg){
   toast(okMsg || '已复制', 'ok', 2000);
 }
 
-/* ---------- 123 资源库联动 ---------- */
+/* ---------- ffeus 资源库联动 ---------- */
 function installGuideInnerHTML(){
   return `<ol class="src-guide-list">
     <li>先把资源页里的文件全部下载下来：小于 3G 通常只有一个 exe；如果是分卷，要把 <b>part01、part02…</b> 全部下载。</li>
@@ -2049,13 +2049,13 @@ function sourceSectionHTML(g){
     : `<div class="hint">资源页暂时没有解析到网盘链接，点「打开资源页」查看。</div>`;
   return `<div class="d-section source-section">
     <div class="section-head">
-      <h3>资源来源 <span class="src-pill source123">123资源库</span></h3>
+      <h3>资源来源 <span class="src-pill source123">ffeus 资源库</span></h3>
       <span class="grow"></span>
       <button class="btn ghost small" data-action="source-check" data-gid="${esc(g.id)}">检查更新</button>
       <a class="btn ghost small" href="${esc(s.url || SOURCE_HOME_URL)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">打开资源页</a>
     </div>
     <div class="source-box ${hasUpd ? 'has-update' : ''}">
-      <div class="src-title-line"><strong>${esc(s.name_zh || s.title || '123资源库页面')}</strong><span class="hint">页面 #${esc(s.post_id || '')}</span></div>
+      <div class="src-title-line"><strong>${esc(s.name_zh || s.title || 'ffeus 资源库页面')}</strong><span class="hint">页面 #${esc(s.post_id || '')}</span></div>
       <div class="src-meta-line">
         ${curVer ? `<span>版本 <b>${esc(curVer)}</b></span>` : ''}
         ${chips.map(x => `<span>${esc(x)}</span>`).join('')}
@@ -3315,14 +3315,14 @@ function openAddDialog(kind, path, presetGameId){
       <div class="form-row"><label>游戏名称</label><input id="addName" class="input" value="${esc(base)}" placeholder="显示在卡片上的名字"></div>
       <div class="form-row"><label>分类 / 简介 <span class="hint">可选</span></label><input id="addSub" class="input" placeholder="例如：动作冒险"></div>
       <div class="form-row">
-        <label>封面和简介资料 <span class="hint">可选：从 123 资源库查找，Steam 查不到时自动用这里</span></label>
+        <label>封面和简介资料 <span class="hint">可选：从 ffeus 资源库查找，Steam 查不到时自动用这里</span></label>
         <div class="d-steam-form">
-          <input id="addSrcQuery" class="input" value="${esc(base)}" placeholder="输入游戏名搜索 123 资源库" autocomplete="off">
+          <input id="addSrcQuery" class="input" value="${esc(base)}" placeholder="输入游戏名搜索 ffeus 资源库" autocomplete="off">
           <button class="btn ghost small" type="button" data-action="add-src-search" id="btnAddSrcSearch">查找资料</button>
         </div>
         <div id="addSrcResults"></div>
       </div>
-      <p class="hint">添加后优先匹配 Steam 中文名、官方封面和资料；Steam 找不到时会自动用 123 资源库的资料和封面。</p>`;
+      <p class="hint">添加后优先匹配 Steam 中文名、官方封面和资料；Steam 找不到时会自动用 ffeus 资源库的资料和封面。</p>`;
   } else {
     const gid = presetGameId || '';
     const opts = ['<option value="">未关联游戏</option>'].concat(
@@ -3359,11 +3359,11 @@ function renderAddSrcResults(){
     const s = d.source;
     const bits = [s.version, s.size, s.language, s.has_trainer ? '带修改器' : ''].filter(Boolean).join(' · ');
     html = `<div class="src-picked">
-      <div><strong>已选：${esc(s.name_zh || s.title || '123资源库页面')}</strong><span>${esc(bits || '123 资源库资料')}</span></div>
+      <div><strong>已选：${esc(s.name_zh || s.title || 'ffeus 资源库页面')}</strong><span>${esc(bits || 'ffeus 资源库资料')}</span></div>
       <button class="btn ghost small" type="button" data-action="add-src-clear">取消选用</button>
     </div>`;
   } else if (d.srcSearching) {
-    html = `<div class="hint add-src-hint"><span class="spinner" style="width:12px;height:12px;display:inline-block;vertical-align:-2px;border-width:2px"></span> 正在搜索 123 资源库…</div>`;
+    html = `<div class="hint add-src-hint"><span class="spinner" style="width:12px;height:12px;display:inline-block;vertical-align:-2px;border-width:2px"></span> 正在搜索 ffeus 资源库…</div>`;
   } else if (d.srcError) {
     html = `<div class="hint add-src-hint" style="color:#f5d05a">搜索失败：${esc(d.srcError)}</div>`;
   } else if (Array.isArray(d.srcResults)) {
@@ -3373,7 +3373,7 @@ function renderAddSrcResults(){
       html = `<div class="add-src-list">` + d.srcResults.map((r, i) => {
         const bits = [r.name_en, r.version, r.size, r.language, r.has_trainer ? '带修改器' : ''].filter(Boolean).join(' · ');
         return `<div class="add-src-row">
-          <div class="add-src-main"><strong>${esc(r.name_zh || r.title || '')}</strong><span>${esc(bits || '123 资源库资料')}</span></div>
+          <div class="add-src-main"><strong>${esc(r.name_zh || r.title || '')}</strong><span>${esc(bits || 'ffeus 资源库资料')}</span></div>
           <button class="btn ghost small" type="button" data-action="add-src-pick" data-idx="${i}">选用</button>
         </div>`;
       }).join('') + `</div>`;
@@ -3422,7 +3422,7 @@ function pickAddSource(idx){
     sub.value = [r.language, r.version].filter(Boolean).join(' · ').slice(0, 80);
   }
   renderAddSrcResults();
-  toast('已选好 123 资源库资料，添加后会用来补全封面和简介', 'ok', 2400);
+  toast('已选好 ffeus 资源库资料，添加后会用来补全封面和简介', 'ok', 2400);
 }
 
 async function saveAddDialog(){
@@ -3458,7 +3458,7 @@ async function saveAddDialog(){
   }
 }
 
-/* ---------- 123 资源库弹窗 ---------- */
+/* ---------- ffeus 资源库弹窗 ---------- */
 function matchGameForSource(r){
   const names = [r.name_zh, r.name_en, r.title].map(normalizeForMatch).filter(Boolean);
   if (!names.length) return null;
@@ -3489,7 +3489,7 @@ function sourceResultHTML(r, idx){
   return `<div class="src-res" data-idx="${idx}">
     ${(r.images && r.images[0]) ? `<img class="src-res-thumb" src="${esc(r.images[0])}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : ''}
     <div class="src-res-main">
-      <strong>${esc(r.name_zh || r.title || '123资源库页面')}${r.name_en ? `<em>${esc(r.name_en)}</em>` : ''}</strong>
+      <strong>${esc(r.name_zh || r.title || 'ffeus 资源库页面')}${r.name_en ? `<em>${esc(r.name_en)}</em>` : ''}</strong>
       <div class="src-res-tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
       ${descTxt ? `<p>${esc(descTxt)}</p>` : ''}
       <div class="src-res-actions">
@@ -3516,7 +3516,7 @@ function renderSourceDialog(){
   const updN = state.games.filter(g => g.source && g.source.update_available).length;
   let resultsHtml = '';
   if (state.sourceSearching) {
-    resultsHtml = `<div class="loading-row" style="padding:22px 4px"><div class="spinner"></div><span>正在搜索 123 资源库…</span></div>`;
+    resultsHtml = `<div class="loading-row" style="padding:22px 4px"><div class="spinner"></div><span>正在搜索 ffeus 资源库…</span></div>`;
   } else if (state.sourceError) {
     resultsHtml = `<div class="d-empty" style="margin-top:12px">搜索失败：${esc(state.sourceError)}</div>`;
   } else if (Array.isArray(state.sourceResults)) {
@@ -3534,7 +3534,7 @@ function renderSourceDialog(){
     <div class="dialog wide" role="dialog" aria-modal="true" style="max-height:88vh;overflow-y:auto">
       <div class="dialog-head">
         <div>
-          <h2>123 资源库</h2>
+          <h2>ffeus 资源库</h2>
           <p class="dialog-sub" style="margin:4px 0 0">搜索游戏资料、网盘入口和安装说明；已关联的游戏可以检查资源页更新。这里只打开网页或复制链接，<b>不会自动下载或安装</b>。</p>
         </div>
         <button class="dialog-close" data-action="close-modal">${ICON.close || '×'}</button>
